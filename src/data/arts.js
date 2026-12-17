@@ -1,3 +1,4 @@
+// Optional per-artwork field: instagramLink (URL of the Instagram post) shows a "View on Instagram" link in the popup
 let artCategories = [
   {
     name: "My First Acrylic Painting",

@@ -265,6 +265,33 @@
   }
 }
 
+.art-instagram {
+  display: flex;
+  justify-content: center;
+  margin-top: 14px;
+}
+
+.art-instagram-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  border-radius: 20px;
+  border: 1px solid var(--color-border);
+  background: linear-gradient(to bottom right, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04));
+  color: var(--color-text-subtle);
+  font-size: 0.85rem;
+  font-weight: 600;
+  text-decoration: none;
+  backdrop-filter: blur(1rem) saturate(160%);
+  transition: all 0.2s ease;
+
+  &:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+}
+
 .art-nav-counter {
   color: var(--color-text-subtle);
   font-size: 0.9rem;
