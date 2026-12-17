@@ -5,8 +5,10 @@ import { Helmet } from "react-helmet-async";
 import artCategories from "../../data/arts";
 import { faClose, faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
 import useScrollLock from "../../hooks/useScrollLock";
+import { faInstagram } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
+const SHOW_INSTAGRAM = import.meta.env.VITE_SHOW_INSTAGRAM === "true";
 const MEDIUMS = ["All", ...Array.from(new Set(artCategories.map((a) => a.description)))];
 
 const ArtGallery = () => {
@@ -207,6 +209,19 @@ const handleTouchEnd = (e) => {
               <FontAwesomeIcon icon={faChevronRight} />
             </button>
           </div>
+          {SHOW_INSTAGRAM && art[showKey]?.instagramLink && (
+            <div className="art-instagram">
+              <a
+                className="art-instagram-link"
+                href={art[showKey].instagramLink}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <FontAwesomeIcon icon={faInstagram} />
+                <span>View on Instagram</span>
+              </a>
+            </div>
+          )}
         </div>
       </div>
       <div className={"container art-gallery-page"}>

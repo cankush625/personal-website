@@ -1,3 +1,5 @@
+// Optional per-artwork field: instagramLink (URL of the Instagram post) shows a "View on Instagram" link in the popup
+// The link is only rendered when VITE_SHOW_INSTAGRAM=true
 let artCategories = [
   {
     name: "My First Acrylic Painting",
@@ -12,6 +14,7 @@ let artCategories = [
     image:
       "https://drive.google.com/thumbnail?id=1I5Q36Dehi-SugzCd0pWuv8XmmpyZtDiW&sz=w700-h700",
     creationDate: "July 10, 2022",
+    instagramLink: "https://www.instagram.com/p/Cf2-gatI9Bx/",
   },
   {
     name: "Landscape · Sept 2023",
@@ -19,6 +22,7 @@ let artCategories = [
     image:
       "https://drive.google.com/thumbnail?id=1sXrwe09hRJSymww4QL_1WBXhXdeiYfvg&sz=w900-h900",
     creationDate: "Sept 22, 2023",
+    instagramLink: "https://www.instagram.com/p/CxmhRTGvvc0/",
   },
   {
     name: "Landscape · Nov 2024",
@@ -26,6 +30,7 @@ let artCategories = [
     image:
       "https://drive.google.com/thumbnail?id=1sLJhUHrac1jPvLgCqNVS3-bBPXUhXr6W&sz=w900-h900",
     creationDate: "Nov 03, 2024",
+    instagramLink: "https://www.instagram.com/p/DCww4QJthgE/",
   },
   {
     name: "Vancouver, Canada",
@@ -33,6 +38,7 @@ let artCategories = [
     image:
       "https://drive.google.com/thumbnail?id=1YApciPfD4WZi-Vq84X_D4_4Chjkap_5T&sz=w900-h900",
     creationDate: "Dec 31, 2022",
+    instagramLink: "https://www.instagram.com/p/Cm3N9S9vZU7/",
   },
   {
     name: "Landscape · Apr 2024",
@@ -40,6 +46,7 @@ let artCategories = [
     image:
       "https://drive.google.com/thumbnail?id=1mqVoWHW5kKqhKVbsyX_KmKi-gBG9fvKg&sz=w900-h900",
     creationDate: "Apr 14, 2024",
+    instagramLink: "https://www.instagram.com/p/C5z0fw0obmn/",
   },
   {
     name: "Landscape · Apr 2023",
@@ -47,6 +54,7 @@ let artCategories = [
     image:
       "https://drive.google.com/thumbnail?id=1Y4hRdxwSqRpUlB29NhMgJD_3JuWRTZOE&sz=w900-h900",
     creationDate: "Apr 17, 2023",
+    instagramLink: "https://www.instagram.com/p/CrK2pIFvqpf/",
   },
   {
     name: "Calm and Misty Morning",
