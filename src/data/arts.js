@@ -21,6 +21,7 @@ let artCategories = [
     image:
       "https://drive.google.com/thumbnail?id=1sXrwe09hRJSymww4QL_1WBXhXdeiYfvg&sz=w900-h900",
     creationDate: "Sept 22, 2023",
+    instagramLink: "https://www.instagram.com/p/CxmhRTGvvc0/",
   },
   {
     name: "Landscape · Nov 2024",
