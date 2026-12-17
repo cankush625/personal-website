@@ -290,13 +290,15 @@
   }
 }
 
-.art-instagram {
+.art-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
+  gap: 10px;
   margin-top: 14px;
 }
 
-.art-instagram-link {
+.art-action-pill {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -307,7 +309,10 @@
   color: var(--color-text-subtle);
   font-size: 0.85rem;
   font-weight: 600;
+  font-family: inherit;
+  line-height: inherit;
   text-decoration: none;
+  cursor: pointer;
   backdrop-filter: blur(1rem) saturate(160%);
   transition: all 0.2s ease;
 
