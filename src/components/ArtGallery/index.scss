@@ -114,7 +114,7 @@
     .image-date {
       position: absolute;
       z-index: 2;
-      color: #312f2f;
+      color: var(--color-text-on-glass);
       font-size: 12px;
       font-weight: 600;
       background: linear-gradient(to bottom right, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.3));
@@ -123,6 +123,31 @@
       padding: 5px 10px;
       line-height: 0;
       backdrop-filter: blur(1rem) saturate(160%)
+    }
+
+    .image-instagram {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      // Above the hover overlay (:after, z-index 2) and the title block (z-index 3)
+      z-index: 4;
+      width: 32px;
+      height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      color: var(--color-text-on-glass);
+      font-size: 16px;
+      text-decoration: none;
+      background: linear-gradient(to bottom right, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0.3));
+      backdrop-filter: blur(1rem) saturate(160%);
+      transition: all 0.2s ease;
+
+      &:hover {
+        color: var(--color-accent);
+        transform: scale(1.08);
+      }
     }
 
     &:after {

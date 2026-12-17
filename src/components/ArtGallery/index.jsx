@@ -152,6 +152,19 @@ const handleTouchEnd = (e) => {
               <div className="image-date">
                 <p>{port.creationDate}</p>
               </div>
+              {SHOW_INSTAGRAM && port.instagramLink && (
+                <a
+                  className="image-instagram"
+                  href={port.instagramLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={`View ${port.name} on Instagram`}
+                  title="View on Instagram"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <FontAwesomeIcon icon={faInstagram} />
+                </a>
+              )}
               <div className="content">
                 <p className="title">{port.name}</p>
                 <h4 className="description">{port.description}</h4>
