@@ -1,5 +1,5 @@
 // Optional per-artwork field: instagramLink (URL of the Instagram post) shows a "View on Instagram" link in the popup
-// The link is only rendered when VITE_SHOW_ART_INSTAGRAM_LINK=true
+// The link is only rendered when VITE_SHOW_INSTAGRAM=true
 let artCategories = [
   {
     name: "My First Acrylic Painting",
