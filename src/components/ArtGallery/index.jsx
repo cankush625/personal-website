@@ -8,6 +8,7 @@ import useScrollLock from "../../hooks/useScrollLock";
 import { faInstagram } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
+const SHOW_ART_INSTAGRAM_LINK = import.meta.env.VITE_SHOW_ART_INSTAGRAM_LINK === "true";
 const MEDIUMS = ["All", ...Array.from(new Set(artCategories.map((a) => a.description)))];
 
 const ArtGallery = () => {
@@ -208,7 +209,7 @@ const handleTouchEnd = (e) => {
               <FontAwesomeIcon icon={faChevronRight} />
             </button>
           </div>
-          {art[showKey]?.instagramLink && (
+          {SHOW_ART_INSTAGRAM_LINK && art[showKey]?.instagramLink && (
             <div className="art-instagram">
               <a
                 className="art-instagram-link"

@@ -26,6 +26,7 @@ jobs:
         run: npm run build
         env:
           VITE_SHOW_INSTAGRAM: ${{ vars.VITE_SHOW_INSTAGRAM }}
+          VITE_SHOW_ART_INSTAGRAM_LINK: ${{ vars.VITE_SHOW_ART_INSTAGRAM_LINK }}
           VITE_SERVICE_ID: ${{ vars.VITE_SERVICE_ID }}
           VITE_EMAILJS_TEMPLATE_ID: ${{ vars.VITE_EMAILJS_TEMPLATE_ID }}
           VITE_EMAILJS_PUBLIC_KEY: ${{ vars.VITE_EMAILJS_PUBLIC_KEY }}
