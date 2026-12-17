@@ -13,6 +13,7 @@ let artCategories = [
     image:
       "https://drive.google.com/thumbnail?id=1I5Q36Dehi-SugzCd0pWuv8XmmpyZtDiW&sz=w700-h700",
     creationDate: "July 10, 2022",
+    instagramLink: "https://www.instagram.com/p/Cf2-gatI9Bx/",
   },
   {
     name: "Landscape · Sept 2023",
