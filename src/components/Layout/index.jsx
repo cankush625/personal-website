@@ -67,7 +67,8 @@ const Layout = () => {
 
         if (topId) {
           const path = SECTION_TO_PATH[topId];
-          if (path) {
+          // Skip when already on this path so query strings (e.g. /art-gallery?art=...) survive
+          if (path && path !== window.location.pathname) {
             navigatingFromObserver.current = true;
             navigateRef.current(path, { replace: true });
             setTimeout(() => {

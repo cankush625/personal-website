@@ -3,12 +3,23 @@ import AnimatedLetters from "../AnimatedLetters";
 import "./index.scss";
 import { Helmet } from "react-helmet-async";
 import artCategories from "../../data/arts";
-import { faClose, faChevronLeft, faChevronRight } from "@fortawesome/free-solid-svg-icons";
+import { faClose, faChevronLeft, faChevronRight, faLink, faCheck } from "@fortawesome/free-solid-svg-icons";
 import useScrollLock from "../../hooks/useScrollLock";
 import { faInstagram } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { useLocation, useNavigate } from "react-router-dom";
 
 const SHOW_INSTAGRAM = import.meta.env.VITE_SHOW_INSTAGRAM === "true";
+const ART_PATH = "/art-gallery";
+
+// URL-safe slug from the artwork name, e.g. "Landscape · Sept 2023" -> "landscape-sept-2023"
+const artSlug = (artwork) =>
+  artwork.name
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+
 // Artworks marked hidden: true stay in the data file but are left out of the gallery
 const visibleArt = artCategories.filter((a) => !a.hidden);
 const MEDIUMS = ["All", ...Array.from(new Set(visibleArt.map((a) => a.description)))];
@@ -26,6 +37,12 @@ const ArtGallery = () => {
   const touchStartXRef = useRef(null);
   const wheelCooldownRef = useRef(false);
   const wheelResetTimerRef = useRef(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  // Read ?art= on first render, before Layout's scroll observer rewrites the URL
+  const initialSlugRef = useRef(new URLSearchParams(location.search).get("art"));
+  const [urlChecked, setUrlChecked] = useState(false);
+  const [linkCopied, setLinkCopied] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -40,6 +57,45 @@ const ArtGallery = () => {
   useEffect(() => {
     getArt();
   }, []);
+
+  // Open the painting named in ?art= once the artworks are loaded
+  useEffect(() => {
+    if (urlChecked || art.length === 0) return;
+    const idx = art.findIndex((a) => artSlug(a) === initialSlugRef.current);
+    if (idx !== -1) {
+      // Scroll to the gallery before the popup's scroll lock pins the page in place
+      document.getElementById("art-gallery")?.scrollIntoView({ behavior: "instant" });
+      setShowKey(idx);
+      setShowPopup(true);
+    }
+    setUrlChecked(true);
+  }, [art, urlChecked]);
+
+  // Keep ?art= in sync with the open painting while the gallery section is active
+  useEffect(() => {
+    if (!urlChecked || location.pathname !== ART_PATH) return;
+    const params = new URLSearchParams(location.search);
+    const wanted = showPopup && art[showKey] ? artSlug(art[showKey]) : null;
+    if (params.get("art") === wanted) return;
+    if (wanted) {
+      params.set("art", wanted);
+    } else {
+      params.delete("art");
+    }
+    const search = params.toString();
+    navigate({ pathname: ART_PATH, search: search ? `?${search}` : "" }, { replace: true });
+  }, [urlChecked, showPopup, showKey, art, location.pathname, location.search, navigate]);
+
+  // Reset the "Link copied" state after a moment or when moving to another painting
+  useEffect(() => {
+    if (!linkCopied) return;
+    const timer = setTimeout(() => setLinkCopied(false), 2000);
+    return () => clearTimeout(timer);
+  }, [linkCopied]);
+
+  useEffect(() => {
+    setLinkCopied(false);
+  }, [showKey]);
 
   useEffect(() => {
     // If popup is opened and clicked outside the popup then close the popup
@@ -124,8 +180,17 @@ const handleTouchEnd = (e) => {
   const closePopup = () => {
     setShowPopup(false);
     setShowFullImage(false);
-    // Remove query parameters from URL
-    // removeQueryParamFromURL();
+  };
+
+  const copyArtLink = async () => {
+    const url = `${window.location.origin}${ART_PATH}?art=${artSlug(art[showKey])}`;
+    try {
+      await navigator.clipboard.writeText(url);
+      setLinkCopied(true);
+    } catch {
+      // Clipboard API unavailable (e.g. insecure context): let the user copy it manually
+      window.prompt("Copy this link:", url);
+    }
   };
 
   const getArt = async () => {
@@ -224,10 +289,10 @@ const handleTouchEnd = (e) => {
               <FontAwesomeIcon icon={faChevronRight} />
             </button>
           </div>
-          {SHOW_INSTAGRAM && art[showKey]?.instagramLink && (
-            <div className="art-instagram">
+          <div className="art-actions">
+            {SHOW_INSTAGRAM && art[showKey]?.instagramLink && (
               <a
-                className="art-instagram-link"
+                className="art-action-pill"
                 href={art[showKey].instagramLink}
                 target="_blank"
                 rel="noopener noreferrer"
@@ -235,8 +300,12 @@ const handleTouchEnd = (e) => {
                 <FontAwesomeIcon icon={faInstagram} />
                 <span>View on Instagram</span>
               </a>
-            </div>
-          )}
+            )}
+            <button type="button" className="art-action-pill" onClick={copyArtLink}>
+              <FontAwesomeIcon icon={linkCopied ? faCheck : faLink} />
+              <span aria-live="polite">{linkCopied ? "Link copied" : "Copy link"}</span>
+            </button>
+          </div>
         </div>
       </div>
       <div className={"container art-gallery-page"}>
