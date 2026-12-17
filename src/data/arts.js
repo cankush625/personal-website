@@ -28,6 +28,7 @@ let artCategories = [
     image:
       "https://drive.google.com/thumbnail?id=1sLJhUHrac1jPvLgCqNVS3-bBPXUhXr6W&sz=w900-h900",
     creationDate: "Nov 03, 2024",
+    instagramLink: "https://www.instagram.com/p/DCww4QJthgE/",
   },
   {
     name: "Vancouver, Canada",
