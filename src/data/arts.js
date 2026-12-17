@@ -1,5 +1,6 @@
 // Optional per-artwork field: instagramLink (URL of the Instagram post) shows a "View on Instagram" link in the popup
 // The link is only rendered when VITE_SHOW_INSTAGRAM=true
+// Optional per-artwork field: hidden: true keeps the artwork in this file but hides it from the gallery
 let artCategories = [
   {
     name: "My First Acrylic Painting",
@@ -132,6 +133,7 @@ let artCategories = [
     image:
       "https://drive.google.com/thumbnail?id=1XWAqku8oapHv4CSOl-5B3kCY7caJqZYW&sz=w900-h900",
     creationDate: "Mar 15, 2020",
+    hidden: true,
   },
 ];
 

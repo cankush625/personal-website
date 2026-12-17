@@ -9,7 +9,9 @@ import { faInstagram } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 const SHOW_INSTAGRAM = import.meta.env.VITE_SHOW_INSTAGRAM === "true";
-const MEDIUMS = ["All", ...Array.from(new Set(artCategories.map((a) => a.description)))];
+// Artworks marked hidden: true stay in the data file but are left out of the gallery
+const visibleArt = artCategories.filter((a) => !a.hidden);
+const MEDIUMS = ["All", ...Array.from(new Set(visibleArt.map((a) => a.description)))];
 
 const ArtGallery = () => {
   const [letterClass, setLetterClass] = useState("text-animate");
@@ -127,7 +129,7 @@ const handleTouchEnd = (e) => {
   };
 
   const getArt = async () => {
-    setArt(artCategories.map((doc) => doc));
+    setArt(visibleArt);
   };
 
   const filteredArt = activeFilter === "All"
