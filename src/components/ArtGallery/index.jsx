@@ -8,17 +8,10 @@ import useScrollLock from "../../hooks/useScrollLock";
 import { faInstagram } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useLocation, useNavigate } from "react-router-dom";
+import { artSlug } from "../../lib/artSlug";
 
 const SHOW_INSTAGRAM = import.meta.env.VITE_SHOW_INSTAGRAM === "true";
 const ART_PATH = "/art-gallery";
-
-// URL-safe slug from the artwork name, e.g. "Landscape · Sept 2023" -> "landscape-sept-2023"
-const artSlug = (artwork) =>
-  artwork.name
-    .toLowerCase()
-    .normalize("NFKD")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
 
 // Artworks marked hidden: true stay in the data file but are left out of the gallery
 const visibleArt = artCategories.filter((a) => !a.hidden);
@@ -183,7 +176,8 @@ const handleTouchEnd = (e) => {
   };
 
   const copyArtLink = async () => {
-    const url = `${window.location.origin}${ART_PATH}?art=${artSlug(art[showKey])}`;
+    // Short link with its own static page, so Slack/WhatsApp/etc. show a preview of the painting
+    const url = `${window.location.origin}/art/${artSlug(art[showKey])}`;
     try {
       await navigator.clipboard.writeText(url);
       setLinkCopied(true);
