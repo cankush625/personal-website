@@ -53,6 +53,7 @@ let artCategories = [
     image:
       "https://drive.google.com/thumbnail?id=1Y4hRdxwSqRpUlB29NhMgJD_3JuWRTZOE&sz=w900-h900",
     creationDate: "Apr 17, 2023",
+    instagramLink: "https://www.instagram.com/p/CrK2pIFvqpf/",
   },
   {
     name: "Calm and Misty Morning",
