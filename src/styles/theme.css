@@ -27,6 +27,8 @@
   --color-text-muted:     #94a3b8;
   --color-text-subtle:    #64748b;
   --color-text-faint:     #475569;
+  /* dark text on light glass pills over images (art card date + Instagram icon) */
+  --color-text-on-glass:  #312f2f;
 
   /* --- Icons --- */
   --color-icon-muted: #475569;   /* sidebar nav icons — inactive state */
