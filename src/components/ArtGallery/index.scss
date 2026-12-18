@@ -435,4 +435,38 @@
   .image-box {
     flex: 1 1 40% !important;
   }
+
+  // Phones: popup spans the screen edge to edge so the painting can use the full width
+  .art-popup {
+    width: 100vw;
+    max-height: 92dvh;
+    padding: 16px 0 20px;
+    border-radius: 0;
+    border-left: none;
+    border-right: none;
+
+    h1 {
+      font-size: 1.4rem;
+      padding: 0 48px 12px;
+      margin-bottom: 12px;
+    }
+  }
+
+  .arts-section {
+    height: auto;
+    display: block;
+  }
+
+  // Full width at the painting's natural aspect ratio; tall paintings scroll inside the popup
+  .art-full-popup {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: none;
+    border-radius: 0;
+  }
+
+  .art-actions {
+    padding: 0 16px;
+  }
 }
