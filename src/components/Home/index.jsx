@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import AnimatedLetters from "../AnimatedLetters";
 import Logo from "./Logo";
 import { Helmet } from "react-helmet-async";
+import NowBuilding from "./NowBuilding";
 
 const Home = () => {
   const [letterClass, setLetterClass] = useState("text-animate");
@@ -75,6 +76,7 @@ const Home = () => {
           <span className="role-chip">Artist</span>
           <span className="role-chip">Musician</span>
         </div>
+        <NowBuilding />
         <div className={"about-text-zone"}>
           <p>
             Senior <span className={"standout-text"}>Backend Engineer</span> at
