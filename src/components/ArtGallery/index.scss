@@ -491,8 +491,12 @@
     padding: 0 16px;
   }
 
-  // The painting spans the full card width, flush with its sides
+  // The painting spans almost the full card width, with a hairline gap from its sides
+  .arts-section {
+    margin: 0 4px;
+  }
+
   .art-full-popup {
-    border-radius: 0;
+    border-radius: 6px;
   }
 }
