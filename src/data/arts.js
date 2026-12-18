@@ -3,13 +3,6 @@
 // Optional per-artwork field: hidden: true keeps the artwork in this file but hides it from the gallery
 let artCategories = [
   {
-    name: "My First Acrylic Painting",
-    description: "Acrylic Painting",
-    image:
-      "https://drive.google.com/thumbnail?id=1Xs4pJtvobOOGqKaZzeJRTLpToZX3P3qp&sz=w900-h900",
-    creationDate: "Jan 30, 2022",
-  },
-  {
     name: "Horse Painting",
     description: "Acrylic Painting",
     image:
@@ -77,6 +70,13 @@ let artCategories = [
     image:
       "https://drive.google.com/thumbnail?id=1XgaWU1hgiZai8lvQ99avyM4zS_WcfBGf&sz=w900-h900",
     creationDate: "Dec 26, 2021",
+  },
+  {
+    name: "My First Acrylic Painting",
+    description: "Acrylic Painting",
+    image:
+      "https://drive.google.com/thumbnail?id=1Xs4pJtvobOOGqKaZzeJRTLpToZX3P3qp&sz=w900-h900",
+    creationDate: "Jan 30, 2022",
   },
   {
     name: "Winter Vibes",
