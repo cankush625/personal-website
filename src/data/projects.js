@@ -22,7 +22,7 @@ let projects = [
     tagline: "An in-memory data store that acts as a cache.",
     status: "paused",
     startedAt: "2024-07",
-    stack: ["Go"],
+    stack: ["Go", "Cache"],
     links: {
       github: "https://github.com/cankush625/HelixDB",
     },
