@@ -363,11 +363,9 @@
 }
 
 .arts-section {
+  position: relative;
   flex: 1;
   min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
 }
 
 .art-lightbox {
@@ -408,11 +406,21 @@
   will-change: transform, opacity;
 }
 
+// The <img> is sized to the painting itself (centred, capped at the available space),
+// so rounded corners and the shadow sit on the painting rather than an empty box
 .art-full-popup {
-  width: 100%;
-  height: 100%;
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
   border: none;
-  object-fit: contain;
+  border-radius: 10px;
+  box-shadow:
+    0 18px 50px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.06);
   cursor: zoom-in;
 }
 
@@ -433,20 +441,20 @@
     flex: 1 1 40% !important;
   }
 
-  // Phones: the viewer goes full screen.
+  // Phones: the viewer fills the screen, minus a small gap at the edges.
   // Swipe down (--drag-y, set while dragging) or tap the empty space around the painting to close
   .art-popup {
-    top: 0;
-    left: 0;
+    // Floating card with a small gap from every screen edge
+    top: 8px;
+    left: 8px;
     transform: translateY(var(--drag-y, 0px));
     opacity: calc(1 - var(--drag-fade, 0));
     transition: transform 0.25s ease, opacity 0.25s ease;
-    width: 100vw;
-    height: 100dvh;
-    max-height: 100dvh;
-    padding: 14px 0 calc(16px + env(safe-area-inset-bottom));
-    border: none;
-    border-radius: 0;
+    width: calc(100vw - 16px);
+    height: calc(100dvh - 16px - env(safe-area-inset-bottom));
+    max-height: calc(100dvh - 16px - env(safe-area-inset-bottom));
+    padding: 10px 0 16px;
+    border-radius: 18px;
 
     // Follow the finger exactly while dragging; spring back smoothly on release
     &.art-popup--dragging {
@@ -481,5 +489,14 @@
 
   .art-actions {
     padding: 0 16px;
+  }
+
+  // Inset the painting slightly so its rounded corners and shadow are visible
+  .arts-section {
+    margin: 0 12px;
+  }
+
+  .art-full-popup {
+    border-radius: 8px;
   }
 }
