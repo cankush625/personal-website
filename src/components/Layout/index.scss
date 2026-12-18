@@ -87,7 +87,8 @@
     &.skills-page,
     &.career-page,
     &.paper-shelf-page,
-    &.art-gallery-page {
+    &.art-gallery-page,
+    &.projects-page {
       .text-zone {
         position: initial;
         transform: none;
@@ -101,7 +102,8 @@
     &.skills-page,
     &.career-page,
     &.paper-shelf-page,
-    &.art-gallery-page {
+    &.art-gallery-page,
+    &.projects-page {
       width: 100%;
       padding: 20px;
       box-sizing: border-box;
@@ -150,7 +152,8 @@
     &.skills-page,
     &.career-page,
     &.paper-shelf-page,
-    &.art-gallery-page {
+    &.art-gallery-page,
+    &.projects-page {
       .image-box {
         .content {
           width: calc(100% - 1rem);

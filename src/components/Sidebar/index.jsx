@@ -13,6 +13,7 @@ import {
   faImages,
   faBriefcase,
   faBook,
+  faRocket,
 } from "@fortawesome/free-solid-svg-icons";
 import {
   faGithub,
@@ -52,6 +53,13 @@ const Sidebar = () => {
           onClick={(e) => handleNavClick(e, "home", "/")}
         >
           <FontAwesomeIcon icon={faHome} color="var(--color-icon-muted)" />
+        </a>
+        <a
+          href="#projects"
+          className={`projects-link${isActive("/projects") ? " active" : ""}`}
+          onClick={(e) => handleNavClick(e, "projects", "/projects")}
+        >
+          <FontAwesomeIcon icon={faRocket} color="var(--color-icon-muted)" />
         </a>
         {/*Hidden About section because the about section content has been*/}
         {/*moved to home page*/}

@@ -3,6 +3,7 @@ import Sidebar from "../Sidebar";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useEffect, useRef } from "react";
 import Home from "../Home";
+import Projects from "../Projects";
 import Skills from "../Skills";
 import Career from "../Career";
 import PaperShelf from "../PaperShelf";
@@ -11,6 +12,7 @@ import Contact from "../Contact";
 
 const SECTION_MAP = {
   "/": "home",
+  "/projects": "projects",
   "/skills": "skills",
   "/career": "career",
   "/paper-shelf": "paper-shelf",
@@ -99,6 +101,9 @@ const Layout = () => {
       <main className={"page"}>
         <section id="home" className="scroll-section">
           <Home />
+        </section>
+        <section id="projects" className="scroll-section">
+          <Projects />
         </section>
         <section id="skills" className="scroll-section">
           <Skills />

@@ -36,4 +36,6 @@
   /* --- Status --- */
   --color-danger:  #ef4444;
   --color-success: #05730c;
+  --color-status-live:     #22c55e;   /* "Live" project badge */
+  --color-status-live-rgb: 34, 197, 94;
 }
