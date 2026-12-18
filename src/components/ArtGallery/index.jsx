@@ -8,7 +8,7 @@ import useScrollLock from "../../hooks/useScrollLock";
 import { faInstagram } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useLocation, useNavigate } from "react-router-dom";
-import { artSlug } from "../../lib/artSlug";
+import { artSlug } from "../../lib/slug";
 
 const SHOW_INSTAGRAM = import.meta.env.VITE_SHOW_INSTAGRAM === "true";
 const ART_PATH = "/art-gallery";

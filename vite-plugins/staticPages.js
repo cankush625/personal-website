@@ -1,7 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import artCategories from "../src/data/arts.js";
-import { artSlug } from "../src/lib/artSlug.js";
+import { artSlug } from "../src/lib/slug.js";
 
 // Each section's title and description are read from its component's <Helmet> so they never drift
 const SECTIONS = [
