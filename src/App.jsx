@@ -10,6 +10,7 @@ const Skills = lazy(() => import("./components/Skills"));
 const ArtGallery = lazy(() => import("./components/ArtGallery"));
 const Career = lazy(() => import("./components/Career"));
 const PaperShelf = lazy(() => import("./components/PaperShelf"));
+const Projects = lazy(() => import("./components/Projects"));
 
 function App() {
   return (
@@ -18,6 +19,7 @@ function App() {
         <Route path={"/art/:slug"} element={<ArtRedirect />} />
         <Route path={"/"} element={<Layout />}>
           <Route index element={<Home />} />
+          <Route path={"projects"} element={<Projects />} />
           <Route path={"skills"} element={<Skills />} />
           <Route path={"career"} element={<Career />} />
           <Route path={"paper-shelf"} element={<PaperShelf />} />

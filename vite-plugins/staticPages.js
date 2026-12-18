@@ -5,6 +5,7 @@ import { artSlug } from "../src/lib/slug.js";
 
 // Each section's title and description are read from its component's <Helmet> so they never drift
 const SECTIONS = [
+  { slug: "projects", component: "Projects" },
   { slug: "skills", component: "Skills" },
   { slug: "career", component: "Career" },
   { slug: "paper-shelf", component: "PaperShelf" },

@@ -1,0 +1,190 @@
+// Text sizes sit just above the Skills cards (html font-size is 62.5%, so 1rem = 10px)
+.projects-page {
+  padding-left: 10%;
+  padding-right: 50px;
+  width: 100%;
+  box-sizing: border-box;
+  position: initial;
+  height: 100%;
+  // .App centres text globally; this section reads left-aligned
+  text-align: left;
+
+  h1 {
+    color: var(--color-text-primary);
+    font-size: 53px;
+    margin: 0;
+    font-family: "Space Grotesk", sans-serif;
+    font-weight: 700;
+    text-align: left;
+    margin-bottom: 16px;
+  }
+
+  h1.page-title {
+    margin-top: 100px;
+  }
+
+  .projects-intro {
+    color: var(--color-text-muted);
+    font-size: 1.3rem;
+    font-weight: 400;
+    font-family: sans-serif;
+    margin: 0 0 32px;
+  }
+
+  .projects-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    padding-bottom: 100px;
+  }
+
+  .project-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    border-radius: 14px;
+    border: 1px solid var(--color-border);
+    background: var(--color-bg-surface);
+    transition: all 0.25s ease;
+
+    &:hover {
+      border-color: rgba(var(--color-accent-rgb), 0.5);
+      transform: translateY(-3px);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+    }
+  }
+
+  .project-card-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .project-name {
+    margin: 0;
+    color: var(--color-text-primary);
+    font-family: sans-serif;
+    font-size: 1.6rem;
+    font-weight: 700;
+  }
+
+  .project-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 0.95rem;
+    font-weight: 600;
+    font-family: sans-serif;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    border: 1px solid var(--color-border);
+    color: var(--color-text-muted);
+    background: rgba(255, 255, 255, 0.04);
+
+    &--building {
+      color: var(--color-accent);
+      border-color: rgba(var(--color-accent-rgb), 0.4);
+      background: rgba(var(--color-accent-rgb), 0.12);
+    }
+
+    &--live {
+      color: var(--color-status-live);
+      border-color: rgba(var(--color-status-live-rgb), 0.4);
+      background: rgba(var(--color-status-live-rgb), 0.12);
+    }
+  }
+
+  .project-status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--color-accent);
+    animation: projectPulse 1.8s ease-out infinite;
+  }
+
+  .project-tagline {
+    margin: 0;
+    color: var(--color-text-tertiary);
+    font-size: 1.25rem;
+    font-weight: 400;
+    font-family: sans-serif;
+    line-height: 1.6;
+    flex-grow: 1;
+  }
+
+  .project-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+
+    li {
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 1.05rem;
+      font-weight: 400;
+      font-family: sans-serif;
+      color: var(--color-text-tertiary);
+      border: 1px solid var(--color-border);
+      background: rgba(255, 255, 255, 0.04);
+    }
+  }
+
+  .project-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 10px;
+    border-top: 1px solid var(--color-border);
+  }
+
+  .project-since {
+    font-size: 1.05rem;
+    font-weight: 400;
+    font-family: sans-serif;
+    color: var(--color-text-muted);
+  }
+
+  .project-links {
+    display: flex;
+    gap: 14px;
+
+    a {
+      color: var(--color-text-muted);
+      font-size: 16px;
+      transition: color 0.2s ease;
+
+      &:hover {
+        color: var(--color-accent);
+      }
+    }
+  }
+}
+
+@keyframes projectPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--color-accent-rgb), 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 8px rgba(var(--color-accent-rgb), 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .projects-page {
+    .project-status-dot {
+      animation: none;
+    }
+
+    .project-card:hover {
+      transform: none;
+    }
+  }
+}
