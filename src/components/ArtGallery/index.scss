@@ -491,12 +491,8 @@
     padding: 0 16px;
   }
 
-  // Inset the painting slightly so its rounded corners and shadow are visible
-  .arts-section {
-    margin: 0 12px;
-  }
-
+  // The painting spans the full card width, flush with its sides
   .art-full-popup {
-    border-radius: 8px;
+    border-radius: 0;
   }
 }
