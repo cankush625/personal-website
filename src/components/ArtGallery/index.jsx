@@ -19,7 +19,8 @@ const MEDIUMS = ["All", ...Array.from(new Set(visibleArt.map((a) => a.descriptio
 
 const ArtGallery = () => {
   const [letterClass, setLetterClass] = useState("text-animate");
-  const [art, setArt] = useState([]);
+  // Static data: no need to copy it into state on mount
+  const art = visibleArt;
   const [activeFilter, setActiveFilter] = useState("All");
   const [showPopup, setShowPopup] = useState(false);
   const [showFullImage, setShowFullImage] = useState(false);
@@ -45,13 +46,9 @@ const ArtGallery = () => {
     return () => {
       clearTimeout(timer);
     };
-  });
-
-  useEffect(() => {
-    getArt();
   }, []);
 
-  // Open the painting named in ?art= once the artworks are loaded
+  // Open the painting named in ?art= on first load
   useEffect(() => {
     if (urlChecked || art.length === 0) return;
     const idx = art.findIndex((a) => artSlug(a) === initialSlugRef.current);
@@ -187,10 +184,6 @@ const handleTouchEnd = (e) => {
     }
   };
 
-  const getArt = async () => {
-    setArt(visibleArt);
-  };
-
   const filteredArt = activeFilter === "All"
     ? art
     : art.filter((a) => a.description === activeFilter);
@@ -198,12 +191,12 @@ const handleTouchEnd = (e) => {
   const renderArt = (arts) => {
     return (
       <div className="images-container">
-        {arts.map((port, idx) => {
+        {arts.map((port) => {
           const globalIdx = art.indexOf(port);
           return (
             <div
               className="image-box"
-              key={idx}
+              key={artSlug(port)}
               onClick={() => {
                 setShowKey(globalIdx);
                 setShowPopup(true);
