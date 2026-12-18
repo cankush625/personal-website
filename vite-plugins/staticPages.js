@@ -13,6 +13,15 @@ const SECTIONS = [
   { slug: "contact", component: "Contact" },
 ];
 
+// Link previews need a large image that Slack, WhatsApp, etc. can fetch directly. The Drive thumbnail
+// URLs in arts.js are small (sz=w900) and redirect first, so point at Google's image server for a
+// 1600px version of the same file instead (the originals are mostly 1500-4000px)
+const PREVIEW_IMAGE_SIZE = 1600;
+const previewImage = (image) => {
+  const id = new URL(image).searchParams.get("id");
+  return id ? `https://lh3.googleusercontent.com/d/${id}=w${PREVIEW_IMAGE_SIZE}-h${PREVIEW_IMAGE_SIZE}` : image;
+};
+
 const escapeHtml = (value) =>
   String(value)
     .replace(/&/g, "&amp;")
@@ -54,6 +63,7 @@ const artPage = (site, artwork) => {
   const target = `/art-gallery?art=${slug}`;
   const title = `${artwork.name} | Ankush Chavan`;
   const description = `${artwork.description} by Ankush Chavan · ${artwork.creationDate}`;
+  const image = previewImage(artwork.image);
   const e = escapeHtml;
   // Bots read the tags and don't run JS; people are sent straight on to the gallery
   return `<!doctype html>
@@ -69,12 +79,12 @@ const artPage = (site, artwork) => {
     <meta property="og:url" content="${e(url)}" />
     <meta property="og:title" content="${e(artwork.name)}" />
     <meta property="og:description" content="${e(description)}" />
-    <meta property="og:image" content="${e(artwork.image)}" />
+    <meta property="og:image" content="${e(image)}" />
     <meta property="og:image:alt" content="${e(artwork.name)}" />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="${e(artwork.name)}" />
     <meta name="twitter:description" content="${e(description)}" />
-    <meta name="twitter:image" content="${e(artwork.image)}" />
+    <meta name="twitter:image" content="${e(image)}" />
     <script>window.location.replace(${JSON.stringify(target)});</script>
   </head>
   <body>
