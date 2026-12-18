@@ -436,34 +436,57 @@
     flex: 1 1 40% !important;
   }
 
-  // Phones: popup spans the screen edge to edge so the painting can use the full width
+  // Phones: full-screen viewer that never scrolls. Title on top, controls pinned at the bottom,
+  // and the painting fills all the space in between (as large as fits, never cropped)
   .art-popup {
+    top: 0;
+    left: 0;
+    transform: none;
     width: 100vw;
-    max-height: 92dvh;
-    padding: 16px 0 20px;
+    height: 100dvh;
+    max-height: 100dvh;
+    padding: 14px 0 calc(16px + env(safe-area-inset-bottom));
+    box-sizing: border-box;
+    border: none;
     border-radius: 0;
-    border-left: none;
-    border-right: none;
+    overflow: hidden;
+
+    > div {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      min-height: 0;
+    }
 
     h1 {
-      font-size: 1.4rem;
-      padding: 0 48px 12px;
-      margin-bottom: 12px;
+      flex-shrink: 0;
+      font-size: 1.6rem;
+      padding: 0 48px 10px;
+      margin-bottom: 10px;
     }
   }
 
   .arts-section {
+    flex: 1;
+    min-height: 0;
     height: auto;
-    display: block;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
 
-  // Full width at the painting's natural aspect ratio; tall paintings scroll inside the popup
   .art-full-popup {
-    display: block;
     width: 100%;
-    height: auto;
-    max-height: none;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
     border-radius: 0;
+  }
+
+  .art-nav,
+  .art-actions {
+    flex-shrink: 0;
   }
 
   .art-actions {
