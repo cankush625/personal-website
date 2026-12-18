@@ -1,6 +1,6 @@
 import "./index.scss";
 import AnimatedLetters from "../AnimatedLetters";
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet-async";
 import usePopupClose from "../../hooks/usePopupClose";
 import useScrollLock from "../../hooks/useScrollLock";
@@ -11,84 +11,76 @@ import blogs from "../../data/blogs";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowUpRightFromSquare, faClose } from "@fortawesome/free-solid-svg-icons";
 import parse from "html-react-parser";
+import { useLocation, useNavigate } from "react-router-dom";
+import { slugify } from "../../lib/slug";
 
 const SECTIONS = [
   { key: "books",  label: "Engineering Books",  data: books,  defaultExpanded: true },
   { key: "papers", label: "Research Papers",     data: papers, defaultExpanded: false },
   { key: "blogs",  label: "Engineering Blogs",   data: blogs,  defaultExpanded: false },
 ];
+const PAPER_SHELF_PATH = "/paper-shelf";
+
+// Every item with a summary, keyed by a slug of its name, for ?summary=<slug> links
+const SUMMARIES = Object.fromEntries(
+  SECTIONS.flatMap(({ data }) => Object.values(data).flat())
+    .filter((item) => item.summary)
+    .map((item) => [slugify(item.name), item.summary])
+);
 
 const PaperShelf = () => {
   const [letterClass, setLetterClass] = useState("text-animate");
   const [activeKeys, setActiveKeys] = useState({ books: "read", papers: "read", blogs: "read" });
-  const [showPopup, setShowPopup] = useState(false);
-  const [showSummary, setShowSummary] = useState({});
+  // Slug of the item whose summary is open, or null when the popup is closed
+  const [openSlug, setOpenSlug] = useState(null);
+  const showPopup = openSlug !== null;
+  const showSummary = SUMMARIES[openSlug] ?? {};
   const popupRef = useRef(null);
+  const location = useLocation();
+  const navigate = useNavigate();
+  // Read ?summary= on first render, before Layout's scroll observer rewrites the URL
+  const initialSlugRef = useRef(new URLSearchParams(location.search).get("summary"));
+  const [urlChecked, setUrlChecked] = useState(false);
 
   useEffect(() => {
     const timer = setTimeout(() => setLetterClass("text-animate-hover"), 3000);
     return () => clearTimeout(timer);
   }, []);
 
+  // Open the summary named in ?summary= on first load
   useEffect(() => {
-    showSummaryPopupIfSummaryInQueryParams();
+    if (SUMMARIES[initialSlugRef.current]) {
+      // Scroll to the shelf before the popup's scroll lock pins the page in place
+      document.getElementById("paper-shelf")?.scrollIntoView({ behavior: "instant" });
+      setOpenSlug(initialSlugRef.current);
+    }
+    setUrlChecked(true);
   }, []);
 
-  // Function to close popup and clean URL
-  const closeSummaryPopup = () => {
-    setShowPopup(false);
-    removeSummaryQueryParamFromURL();
-  };
+  // Keep ?summary= in sync with the open summary while the Paper Shelf section is active
+  useEffect(() => {
+    if (!urlChecked || location.pathname !== PAPER_SHELF_PATH) return;
+    const params = new URLSearchParams(location.search);
+    if (params.get("summary") === openSlug) return;
+    if (openSlug) {
+      params.set("summary", openSlug);
+    } else {
+      params.delete("summary");
+    }
+    const search = params.toString();
+    navigate({ pathname: PAPER_SHELF_PATH, search: search ? `?${search}` : "" }, { replace: true });
+  }, [urlChecked, openSlug, location.pathname, location.search, navigate]);
+
+  const closeSummaryPopup = useCallback(() => setOpenSlug(null), []);
 
   usePopupClose(popupRef, showPopup, closeSummaryPopup);
   useScrollLock(showPopup);
-
-  const showSummaryPopupIfSummaryInQueryParams = () => {
-    const hashPart = window.location.hash;
-    const queryStartIndex = hashPart.indexOf('?');
-    if (queryStartIndex === -1) return;
-
-    const queryParams = new URLSearchParams(hashPart.substring(queryStartIndex));
-    const summaryId = queryParams.get('summary');
-    if (!summaryId) return;
-
-    const [section, action, rawIdx] = summaryId.split("-");
-    const idx = parseInt(rawIdx, 10);
-    const sectionData = { books, papers, blogs }[section];
-    if (sectionData?.[action]?.[idx]?.summary) {
-      setShowSummary(sectionData[action][idx].summary);
-      setShowPopup(true);
-    }
-  };
-
-  const updateURLWithSummaryQueryParam = (summaryId) => {
-    const hashPart = window.location.hash;
-    const queryStartIndex = hashPart.indexOf('?');
-    const basePath = queryStartIndex !== -1 ? hashPart.substring(0, queryStartIndex) : hashPart;
-    window.history.pushState({}, '', `${window.location.origin}${window.location.pathname}${basePath}?summary=${summaryId}`);
-  };
-
-  const removeSummaryQueryParamFromURL = () => {
-    const hashPart = window.location.hash;
-    const queryStartIndex = hashPart.indexOf('?');
-    if (queryStartIndex !== -1) {
-      const basePath = hashPart.substring(0, queryStartIndex);
-      window.history.pushState({}, '', `${window.location.origin}${window.location.pathname}${basePath}`);
-    }
-  };
-
-  const openSummaryPopup = (summaryId, summary) => {
-    setShowSummary(summary);
-    setShowPopup(true);
-    updateURLWithSummaryQueryParam(summaryId);
-  };
 
   const renderItems = (sectionKey, data, activeKey) => {
     const items = data[activeKey] ?? [];
     return (
       <div className="images-container">
         {items.map((port, idx) => {
-          const summaryId = `${sectionKey}-${activeKey}-${idx}`;
           const viewButton = (
             <button className="btn">
               <span className="btn-name">View</span>
@@ -134,7 +126,7 @@ const PaperShelf = () => {
                   }
                   <button
                     className={port.summary ? "btn" : "btn-disabled"}
-                    onClick={() => openSummaryPopup(summaryId, port.summary)}
+                    onClick={() => port.summary && setOpenSlug(slugify(port.name))}
                   >
                     Summary
                   </button>
