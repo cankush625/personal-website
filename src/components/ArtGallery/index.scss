@@ -349,6 +349,11 @@
   display: none;
 }
 
+// Only shown on phones (see the max-width: 800px block)
+.art-popup-handle {
+  display: none;
+}
+
 .arts-section {
   text-align: center;
   margin-left: auto;
@@ -437,11 +442,14 @@
   }
 
   // Phones: full-screen viewer that never scrolls. Title on top, controls pinned at the bottom,
-  // and the painting fills all the space in between (as large as fits, never cropped)
+  // and the painting fills all the space in between (as large as fits, never cropped).
+  // Swipe down (--drag-y, set while dragging) or tap the empty space around the painting to close
   .art-popup {
     top: 0;
     left: 0;
-    transform: none;
+    transform: translateY(var(--drag-y, 0px));
+    opacity: calc(1 - var(--drag-fade, 0));
+    transition: transform 0.25s ease, opacity 0.25s ease;
     width: 100vw;
     height: 100dvh;
     max-height: 100dvh;
@@ -450,6 +458,11 @@
     border: none;
     border-radius: 0;
     overflow: hidden;
+
+    // Follow the finger exactly while dragging; spring back smoothly on release
+    &.art-popup--dragging {
+      transition: none;
+    }
 
     > div {
       display: flex;
@@ -487,6 +500,25 @@
   .art-nav,
   .art-actions {
     flex-shrink: 0;
+  }
+
+  // Grabber bar hinting that the sheet can be swiped down
+  .art-popup-handle {
+    display: block;
+    flex-shrink: 0;
+    width: 40px;
+    height: 4px;
+    margin: 0 auto 10px;
+    border-radius: 2px;
+    background: var(--color-text-faint);
+  }
+
+  // Larger tap target for the close icon
+  .close-popup-icon {
+    top: 6px;
+    right: 6px;
+    padding: 12px;
+    font-size: 20px;
   }
 
   .art-actions {

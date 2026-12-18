@@ -27,7 +27,11 @@ const ArtGallery = () => {
   const [slideDirection, setSlideDirection] = useState('right');
   const popupRef = useRef(null);
   const lightboxRef = useRef(null);
-  const touchStartXRef = useRef(null);
+  // Touch gesture state: start point, and the axis the gesture locked onto ("x" = navigate, "y" = dismiss)
+  const touchStartRef = useRef(null);
+  const touchAxisRef = useRef(null);
+  // How far the popup is being dragged down by a swipe-to-close gesture
+  const [dragY, setDragY] = useState(0);
   const wheelCooldownRef = useRef(false);
   const wheelResetTimerRef = useRef(null);
   const location = useLocation();
@@ -155,16 +159,58 @@ const ArtGallery = () => {
   };
 
   const handleTouchStart = (e) => {
-    touchStartXRef.current = e.touches[0].clientX;
+    touchStartRef.current = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    touchAxisRef.current = null;
   };
 
-const handleTouchEnd = (e) => {
-    if (touchStartXRef.current === null) return;
-    const delta = touchStartXRef.current - e.changedTouches[0].clientX;
-    if (Math.abs(delta) > 50) {
-      delta > 0 ? navigateNext() : navigatePrev();
+  const handleTouchMove = (e) => {
+    if (!touchStartRef.current) return;
+    const dx = e.touches[0].clientX - touchStartRef.current.x;
+    const dy = e.touches[0].clientY - touchStartRef.current.y;
+    // Lock onto one axis once the finger has moved a little, so swipes don't do both
+    if (!touchAxisRef.current && Math.max(Math.abs(dx), Math.abs(dy)) > 10) {
+      touchAxisRef.current = Math.abs(dy) > Math.abs(dx) ? "y" : "x";
     }
-    touchStartXRef.current = null;
+    if (touchAxisRef.current === "y") {
+      // The popup follows the finger downwards only
+      setDragY(Math.max(0, dy));
+    }
+  };
+
+  const handleTouchEnd = (e) => {
+    if (!touchStartRef.current) return;
+    const dx = e.changedTouches[0].clientX - touchStartRef.current.x;
+    const dy = e.changedTouches[0].clientY - touchStartRef.current.y;
+    if (touchAxisRef.current === "x" && Math.abs(dx) > 50) {
+      dx < 0 ? navigateNext() : navigatePrev();
+    } else if (touchAxisRef.current === "y" && dy > 100) {
+      closePopup();
+    }
+    setDragY(0);
+    touchStartRef.current = null;
+    touchAxisRef.current = null;
+  };
+
+  // Tapping the painting opens it fullscreen; tapping the empty space around it closes the popup
+  const handleImageClick = (e) => {
+    const img = e.currentTarget;
+    const { naturalWidth, naturalHeight } = img;
+    if (naturalWidth && naturalHeight) {
+      // With object-fit: contain the <img> box is larger than the painting drawn inside it
+      const box = img.getBoundingClientRect();
+      const scale = Math.min(box.width / naturalWidth, box.height / naturalHeight);
+      const width = naturalWidth * scale;
+      const height = naturalHeight * scale;
+      const left = box.left + (box.width - width) / 2;
+      const top = box.top + (box.height - height) / 2;
+      const outside =
+        e.clientX < left || e.clientX > left + width || e.clientY < top || e.clientY > top + height;
+      if (outside) {
+        closePopup();
+        return;
+      }
+    }
+    setShowFullImage(true);
   };
 
   useScrollLock(showPopup);
@@ -253,25 +299,28 @@ const handleTouchEnd = (e) => {
       )}
       {showPopup && <div className="popup-backdrop" onClick={closePopup} />}
       <div
-        className={showPopup ? "art-popup" : "popup-disabled"}
+        className={showPopup ? `art-popup${dragY > 0 ? " art-popup--dragging" : ""}` : "popup-disabled"}
         ref={popupRef}
+        style={{ "--drag-y": `${dragY}px`, "--drag-fade": Math.min(dragY / 600, 0.6) }}
         onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
       >
         <div>
+          <span className="art-popup-handle" aria-hidden="true" />
           <FontAwesomeIcon
             onClick={closePopup}
             icon={faClose}
             className={showPopup ? "close-popup-icon" : ""}
           />
           <h1 key={`title-${showKey}`} className={`art-slide-in-${slideDirection}`}>{art[showKey]?.name}</h1>
-          <div className={"arts-section"}>
+          <div className={"arts-section"} onClick={(e) => e.target === e.currentTarget && closePopup()}>
             <img
               key={showKey}
               src={art[showKey]?.image}
               alt={art[showKey]?.name}
               className={`art-full-popup art-slide-in-${slideDirection}`}
-              onClick={() => setShowFullImage(true)}
+              onClick={handleImageClick}
             />
           </div>
           <div className="art-nav">
