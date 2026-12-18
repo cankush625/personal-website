@@ -74,7 +74,7 @@ const PaperShelf = () => {
   const closeSummaryPopup = useCallback(() => setOpenSlug(null), []);
 
   usePopupClose(popupRef, showPopup, closeSummaryPopup);
-  useScrollLock(showPopup);
+  useScrollLock(showPopup, "paper-shelf");
 
   const renderItems = (sectionKey, data, activeKey) => {
     const items = data[activeKey] ?? [];

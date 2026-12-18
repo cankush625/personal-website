@@ -210,7 +210,7 @@ const ArtGallery = () => {
     setShowFullImage(true);
   };
 
-  useScrollLock(showPopup);
+  useScrollLock(showPopup, "art-gallery");
 
   // Function to close popup and clean URL
   const closePopup = () => {
