@@ -72,8 +72,8 @@ const Home = () => {
         </h1>
         <div className="role-chips">
           <span className="role-chip">Backend Engineer</span>
-          <span className="role-chip">Tech Blogger</span>
           <span className="role-chip">Artist</span>
+          <span className="role-chip">Musician</span>
         </div>
         <div className={"about-text-zone"}>
           <p>
