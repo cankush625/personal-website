@@ -10,6 +10,7 @@ import { faInstagram } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useLocation, useNavigate } from "react-router-dom";
 import { artSlug } from "../../lib/slug";
+import { artCardImage, artPlaceholderImage } from "../../lib/artImage";
 
 const SHOW_INSTAGRAM = import.meta.env.VITE_SHOW_INSTAGRAM === "true";
 const ART_PATH = "/art-gallery";
@@ -24,6 +25,8 @@ const ArtGallery = () => {
   const art = visibleArt;
   const [activeFilter, setActiveFilter] = useState("All");
   const [showPopup, setShowPopup] = useState(false);
+  // Slugs of the cards whose image has loaded, so it fades in over the blurred placeholder
+  const [loadedCards, setLoadedCards] = useState(() => new Set());
   const [showFullImage, setShowFullImage] = useState(false);
   const [showKey, setShowKey] = useState(0);
   const [slideDirection, setSlideDirection] = useState('right');
@@ -256,21 +259,40 @@ const ArtGallery = () => {
     ? art
     : art.filter((a) => a.description === activeFilter);
 
+  const markCardLoaded = (slug) =>
+    setLoadedCards((loaded) => (loaded.has(slug) ? loaded : new Set(loaded).add(slug)));
+
   const renderArt = (arts) => {
     return (
       <div className="images-container">
         {arts.map((port) => {
           const globalIdx = art.indexOf(port);
+          const slug = artSlug(port);
           return (
             <div
-              className="image-box"
-              key={artSlug(port)}
+              className={`image-box${loadedCards.has(slug) ? " image-box--loaded" : ""}`}
+              key={slug}
               onClick={() => {
                 setShowKey(globalIdx);
                 setShowPopup(true);
               }}
             >
-              <img src={port.image} className="art-image" alt={port.name} loading="lazy" />
+              <span
+                className="image-placeholder"
+                aria-hidden="true"
+                style={{ backgroundImage: `url("${artPlaceholderImage(port.image)}")` }}
+              />
+              <img
+                src={artCardImage(port.image)}
+                className="art-image"
+                alt={port.name}
+                loading="lazy"
+                decoding="async"
+                // A cached image can finish loading before React attaches onLoad
+                ref={(img) => img?.complete && img.naturalWidth && markCardLoaded(slug)}
+                onLoad={() => markCardLoaded(slug)}
+                onError={() => markCardLoaded(slug)}
+              />
               <div className="image-date">
                 <p>{port.creationDate}</p>
               </div>
