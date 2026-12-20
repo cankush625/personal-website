@@ -398,6 +398,11 @@
   align-items: center;
   justify-content: center;
   cursor: zoom-out;
+  overflow: hidden;
+  // Pinches and drags zoom and pan the painting instead of the page
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
 }
 
 .art-lightbox-img {
@@ -405,6 +410,21 @@
   max-height: 100dvh;
   object-fit: contain;
   border-radius: 4px;
+  cursor: zoom-in;
+  transform-origin: center;
+  // Eases double-tap and click zooms; switched off while a finger or the mouse moves it
+  transition: transform 0.25s ease;
+  will-change: transform;
+  -webkit-user-drag: none;
+
+  .art-lightbox--zoomed & {
+    cursor: grab;
+  }
+
+  .art-lightbox--gesturing & {
+    cursor: grabbing;
+    transition: none;
+  }
 
   // Once the aspect ratio is known, fill the screen whatever the size of the version showing
   &.art-image--fit {
@@ -412,6 +432,23 @@
     height: auto;
     aspect-ratio: var(--ratio);
   }
+}
+
+.art-lightbox-close {
+  position: absolute;
+  top: max(12px, env(safe-area-inset-top));
+  right: 12px;
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  border-radius: 50%;
+  background: rgba(var(--color-bg-rgb), 0.6);
+  color: var(--color-text-primary);
+  font-size: 20px;
+  cursor: pointer;
 }
 
 @keyframes pageFlipInRight {

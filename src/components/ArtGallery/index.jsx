@@ -11,6 +11,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useLocation, useNavigate } from "react-router-dom";
 import { artSlug } from "../../lib/slug";
 import { artCardImage, artPlaceholderImage } from "../../lib/artImage";
+import ArtLightbox from "./ArtLightbox";
 
 const SHOW_INSTAGRAM = import.meta.env.VITE_SHOW_INSTAGRAM === "true";
 const ART_PATH = "/art-gallery";
@@ -107,7 +108,10 @@ const ArtGallery = () => {
     // If popup is opened and Esc key is pressed then close the popup
     // Arrow keys navigate between paintings
     function handleEscKey(event) {
-      if (event.key === 'Escape' && showPopup) {
+      if (event.key === 'Escape' && showFullImage) {
+        // Leave the full-screen view first, back to the popup
+        setShowFullImage(false);
+      } else if (event.key === 'Escape' && showPopup) {
         closePopup();
       } else if (event.key === 'ArrowRight' && showPopup) {
         navigateNext();
@@ -147,7 +151,7 @@ const ArtGallery = () => {
       document.removeEventListener('keydown', handleEscKey);
       document.removeEventListener('wheel', handleWheel);
     };
-  }, [showPopup, art.length]);
+  }, [showPopup, showFullImage, art.length]);
 
   const navigateNext = () => {
     setSlideDirection('right');
@@ -330,15 +334,18 @@ const ArtGallery = () => {
         <meta property="og:url" content="https://ankushchavan.com/art-gallery" />
       </Helmet>
       {showFullImage && (
-        <div className="art-lightbox" ref={lightboxRef} onClick={() => setShowFullImage(false)}>
-          <img
-            src={popupImage}
-            alt={art[showKey]?.name}
-            className={`art-lightbox-img${popupRatio ? " art-image--fit" : ""}`}
-            style={ratioStyle}
-            onLoad={rememberRatio}
-          />
-        </div>
+        <ArtLightbox
+          // A fresh, unzoomed view for each painting
+          key={showKey}
+          outerRef={lightboxRef}
+          thumbnail={art[showKey]?.image}
+          src={popupImage}
+          alt={art[showKey]?.name}
+          className={`art-lightbox-img${popupRatio ? " art-image--fit" : ""}`}
+          style={ratioStyle}
+          onLoad={rememberRatio}
+          onClose={() => setShowFullImage(false)}
+        />
       )}
       {showPopup && <div className="popup-backdrop" onClick={closePopup} />}
       <div
