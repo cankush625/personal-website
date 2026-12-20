@@ -5,6 +5,7 @@ import { Helmet } from "react-helmet-async";
 import artCategories from "../../data/arts";
 import { faClose, faChevronLeft, faChevronRight, faLink, faCheck } from "@fortawesome/free-solid-svg-icons";
 import useScrollLock from "../../hooks/useScrollLock";
+import useHiResImage, { preloadHiResImage } from "../../hooks/useHiResImage";
 import { faInstagram } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -212,6 +213,27 @@ const ArtGallery = () => {
 
   useScrollLock(showPopup, "art-gallery");
 
+  // The open painting in high resolution (shared by the popup and lightbox), sharpening once loaded
+  const popupImage = useHiResImage(showPopup ? art[showKey]?.image : null);
+  // Each painting's aspect ratio, learnt from its first load; lets the popup and lightbox size the
+  // image to the space available rather than to the pixel size of whichever version is showing
+  const [imageRatios, setImageRatios] = useState({});
+  const popupRatio = imageRatios[art[showKey]?.image];
+  const rememberRatio = (e) => {
+    const { naturalWidth, naturalHeight } = e.currentTarget;
+    const thumbnail = art[showKey]?.image;
+    if (!naturalWidth || !naturalHeight || imageRatios[thumbnail]) return;
+    setImageRatios((ratios) => ({ ...ratios, [thumbnail]: naturalWidth / naturalHeight }));
+  };
+  const ratioStyle = popupRatio ? { "--ratio": popupRatio } : undefined;
+
+  // Fetch the neighbours too, so swiping to the next or previous painting is sharp straight away
+  useEffect(() => {
+    if (!showPopup) return;
+    preloadHiResImage(art[(showKey + 1) % art.length]?.image);
+    preloadHiResImage(art[(showKey - 1 + art.length) % art.length]?.image);
+  }, [showPopup, showKey, art]);
+
   // Function to close popup and clean URL
   const closePopup = () => {
     setShowPopup(false);
@@ -287,7 +309,13 @@ const ArtGallery = () => {
       </Helmet>
       {showFullImage && (
         <div className="art-lightbox" ref={lightboxRef} onClick={() => setShowFullImage(false)}>
-          <img src={art[showKey]?.image} alt={art[showKey]?.name} className="art-lightbox-img" />
+          <img
+            src={popupImage}
+            alt={art[showKey]?.name}
+            className={`art-lightbox-img${popupRatio ? " art-image--fit" : ""}`}
+            style={ratioStyle}
+            onLoad={rememberRatio}
+          />
         </div>
       )}
       {showPopup && <div className="popup-backdrop" onClick={closePopup} />}
@@ -310,9 +338,11 @@ const ArtGallery = () => {
           <div className={"arts-section"} onClick={(e) => e.target === e.currentTarget && closePopup()}>
             <img
               key={showKey}
-              src={art[showKey]?.image}
+              src={popupImage}
               alt={art[showKey]?.name}
-              className={`art-full-popup art-slide-in-${slideDirection}`}
+              className={`art-full-popup art-slide-in-${slideDirection}${popupRatio ? " art-image--fit" : ""}`}
+              style={ratioStyle}
+              onLoad={rememberRatio}
               onClick={handleImageClick}
             />
           </div>

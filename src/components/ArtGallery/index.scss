@@ -366,6 +366,8 @@
   position: relative;
   flex: 1;
   min-height: 0;
+  // Lets the painting size itself to this area with cqw/cqh units
+  container-type: size;
 }
 
 .art-lightbox {
@@ -384,6 +386,13 @@
   max-height: 100dvh;
   object-fit: contain;
   border-radius: 4px;
+
+  // Once the aspect ratio is known, fill the screen whatever the size of the version showing
+  &.art-image--fit {
+    width: min(100vw, 100dvh * var(--ratio));
+    height: auto;
+    aspect-ratio: var(--ratio);
+  }
 }
 
 @keyframes pageFlipInRight {
@@ -422,6 +431,14 @@
     0 18px 50px rgba(0, 0, 0, 0.55),
     0 0 0 1px rgba(255, 255, 255, 0.06);
   cursor: zoom-in;
+
+  // Once the aspect ratio is known, fill the painting area whatever the size of the version showing,
+  // so the thumbnail and the sharper version that replaces it appear at the same size
+  &.art-image--fit {
+    width: min(100cqw, 100cqh * var(--ratio));
+    height: auto;
+    aspect-ratio: var(--ratio);
+  }
 }
 
 @media screen and (max-width: 1200px) {

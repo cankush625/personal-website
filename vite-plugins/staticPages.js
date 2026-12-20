@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import artCategories from "../src/data/arts.js";
 import { artSlug } from "../src/lib/slug.js";
+import { sizedArtImage } from "../src/lib/artImage.js";
 
 // Each section's title and description are read from its component's <Helmet> so they never drift
 const SECTIONS = [
@@ -13,14 +14,8 @@ const SECTIONS = [
   { slug: "contact", component: "Contact" },
 ];
 
-// Link previews need a large image that Slack, WhatsApp, etc. can fetch directly. The Drive thumbnail
-// URLs in arts.js are small (sz=w900) and redirect first, so point at Google's image server for a
-// 1600px version of the same file instead (the originals are mostly 1500-4000px)
+// Link previews need a large image that Slack, WhatsApp, etc. can fetch directly, without a redirect
 const PREVIEW_IMAGE_SIZE = 1600;
-const previewImage = (image) => {
-  const id = new URL(image).searchParams.get("id");
-  return id ? `https://lh3.googleusercontent.com/d/${id}=w${PREVIEW_IMAGE_SIZE}-h${PREVIEW_IMAGE_SIZE}` : image;
-};
 
 const escapeHtml = (value) =>
   String(value)
@@ -63,7 +58,7 @@ const artPage = (site, artwork) => {
   const target = `/art-gallery?art=${slug}`;
   const title = `${artwork.name} | Ankush Chavan`;
   const description = `${artwork.description} by Ankush Chavan · ${artwork.creationDate}`;
-  const image = previewImage(artwork.image);
+  const image = sizedArtImage(artwork.image, PREVIEW_IMAGE_SIZE);
   const e = escapeHtml;
   // Bots read the tags and don't run JS; people are sent straight on to the gallery
   return `<!doctype html>
