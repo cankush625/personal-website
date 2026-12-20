@@ -75,6 +75,25 @@
       height: 100%;
       object-fit: cover;
       left: 0;
+      // Fades in over the blurred placeholder once loaded
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+
+    // Tiny version of the painting, blurred, shown while the card image loads
+    .image-placeholder {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      background-size: cover;
+      background-position: center;
+      filter: blur(14px);
+      // Scaled up so the blur doesn't leave soft, see-through edges
+      transform: scale(1.15);
+    }
+
+    &--loaded .art-image {
+      opacity: 1;
     }
 
     .content {

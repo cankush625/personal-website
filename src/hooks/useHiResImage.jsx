@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { sizedArtImage } from "../lib/artImage";
+import { artCardImage, sizedArtImage } from "../lib/artImage";
 
 // Popup and lightbox images are fetched in steps of this size, up to the cap, so nearby screen
 // sizes share cached files
@@ -30,8 +30,9 @@ export const preloadHiResImage = (thumbnail) => {
   if (thumbnail) load(sizedArtImage(thumbnail, screenSize()));
 };
 
-// Returns the thumbnail until the high-resolution version has loaded, then that version, so the
-// image shows instantly and sharpens without a blank frame. Pass null to load nothing.
+// Returns the gallery card's image (already loaded) until the high-resolution version has loaded,
+// then that version, so the image shows instantly and sharpens without a blank frame. Pass null to
+// load nothing.
 const useHiResImage = (thumbnail) => {
   const hiRes = thumbnail ? sizedArtImage(thumbnail, screenSize()) : null;
   const [, setReady] = useState(null);
@@ -45,7 +46,7 @@ const useHiResImage = (thumbnail) => {
     };
   }, [hiRes]);
 
-  return hiRes && loaded.has(hiRes) ? hiRes : thumbnail;
+  return hiRes && loaded.has(hiRes) ? hiRes : thumbnail && artCardImage(thumbnail);
 };
 
 export default useHiResImage;
