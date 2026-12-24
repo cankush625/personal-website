@@ -11,10 +11,14 @@ const googleImage = (url, options) => {
   return id ? `https://lh3.googleusercontent.com/d/${id}=${options}` : url;
 };
 
-export const sizedArtImage = (url, size) => googleImage(url, `w${size}-h${size}`);
+// -rj asks for JPEG: two paintings are PNGs on Drive, which otherwise come back as PNG at every size
+// (one is 8MB in the popup instead of 370KB as JPEG). JPEG originals are unaffected.
+export const sizedArtImage = (url, size) => googleImage(url, `w${size}-h${size}-rj`);
 
-// The original file at full size, loaded only when someone zooms in
-export const originalArtImage = (url) => googleImage(url, "s0");
+// The version loaded when someone zooms in: as detailed as the original, but capped, since some
+// originals are huge (Glass is 9000x12000 and 37MB; at 6000px it is about 3MB)
+const ZOOM_SIZE = 6000;
+export const originalArtImage = (url) => sizedArtImage(url, ZOOM_SIZE);
 
 // Gallery cards are 400px tall and crop the painting to fill them, so a landscape painting needs a
 // longest side of about 640 CSS px; scaled by pixel density, in 200px steps so cached files are reused
