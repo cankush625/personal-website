@@ -13,7 +13,7 @@ const TAP_SLOP = 8;
 const NOT_ZOOMED = { scale: 1, x: 0, y: 0 };
 
 // Full-screen view of a painting with zoom: pinch, double-tap, the mouse wheel or a click zoom in,
-// drag pans while zoomed. The full-size original is loaded the first time it is zoomed in.
+// drag pans while zoomed. A detailed version (up to 4000px) is loaded the first time it is zoomed in.
 const ArtLightbox = ({ thumbnail, src, alt, className, style, onLoad, onClose, outerRef }) => {
   const containerRef = useRef(null);
   const imgRef = useRef(null);
@@ -55,7 +55,7 @@ const ArtLightbox = ({ thumbnail, src, alt, className, style, onLoad, onClose, o
   const zoomAtRef = useRef(zoomAt);
   zoomAtRef.current = zoomAt;
 
-  // Load the full-size original the first time the painting is zoomed in
+  // Load the detailed version the first time the painting is zoomed in
   useEffect(() => {
     if (view.scale <= 1 || original || !thumbnail) return;
     const url = originalArtImage(thumbnail);
