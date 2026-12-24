@@ -16,8 +16,8 @@ const googleImage = (url, options) => {
 export const sizedArtImage = (url, size) => googleImage(url, `w${size}-h${size}-rj`);
 
 // The version loaded when someone zooms in: as detailed as the original, but capped, since some
-// originals are huge (Glass is 9000x12000 and 37MB; at 4000px it is about 1.7MB)
-const ZOOM_SIZE = 4000;
+// originals are huge (Glass is 9000x12000 and 37MB; at 6000px it is about 3MB)
+const ZOOM_SIZE = 6000;
 export const originalArtImage = (url) => sizedArtImage(url, ZOOM_SIZE);
 
 // Gallery cards are 400px tall and crop the painting to fill them, so a landscape painting needs a
