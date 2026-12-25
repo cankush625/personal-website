@@ -438,7 +438,7 @@ const ArtGallery = () => {
           <h1 className="page-title">
             <AnimatedLetters
               letterClass={letterClass}
-              strArray={"Arts".split("")}
+              strArray={"Art Gallery".split("")}
               idx={15}
             />
           </h1>
