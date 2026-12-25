@@ -5,6 +5,7 @@ import { Helmet } from "react-helmet-async";
 import artCategories from "../../data/arts";
 import { faClose, faChevronLeft, faChevronRight, faLink, faCheck } from "@fortawesome/free-solid-svg-icons";
 import useScrollLock from "../../hooks/useScrollLock";
+import useFocusTrap from "../../hooks/useFocusTrap";
 import useHiResImage, { preloadHiResImage } from "../../hooks/useHiResImage";
 import { faInstagram } from "@fortawesome/free-brands-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -219,6 +220,16 @@ const ArtGallery = () => {
   };
 
   useScrollLock(showPopup, "art-gallery");
+  useFocusTrap(popupRef, showPopup);
+  const popupImageRef = useRef(null);
+
+  // Switching paintings replaces the image element (for the slide animation); if it had focus,
+  // focus would fall back to the page, so move it onto the new image
+  useEffect(() => {
+    if (showPopup && !showFullImage && document.activeElement === document.body) {
+      popupImageRef.current?.focus({ preventScroll: true });
+    }
+  }, [showKey, showPopup, showFullImage]);
 
   // The open painting in high resolution (shared by the popup and lightbox), sharpening once loaded
   const popupImage = useHiResImage(showPopup ? art[showKey]?.image : null);
@@ -276,10 +287,6 @@ const ArtGallery = () => {
             <div
               className={`image-box${loadedCards.has(slug) ? " image-box--loaded" : ""}`}
               key={slug}
-              onClick={() => {
-                setShowKey(globalIdx);
-                setShowPopup(true);
-              }}
             >
               <span
                 className="image-placeholder"
@@ -317,6 +324,16 @@ const ArtGallery = () => {
                 <p className="title">{port.name}</p>
                 <h4 className="description">{port.description}</h4>
               </div>
+              {/* Covers the card so the whole card opens the painting, and Tab/Enter/Space work */}
+              <button
+                type="button"
+                className="image-open"
+                aria-label={`Open ${port.name}, ${port.description}, ${port.creationDate}`}
+                onClick={() => {
+                  setShowKey(globalIdx);
+                  setShowPopup(true);
+                }}
+              />
             </div>
           );
         })}
@@ -351,6 +368,11 @@ const ArtGallery = () => {
       <div
         className={showPopup ? `art-popup${dragY > 0 ? " art-popup--dragging" : ""}` : "popup-disabled"}
         ref={popupRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="art-popup-title"
+        aria-hidden={!showPopup}
+        tabIndex={-1}
         style={{ "--drag-y": `${dragY}px`, "--drag-fade": Math.min(dragY / 600, 0.6) }}
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
@@ -358,21 +380,29 @@ const ArtGallery = () => {
       >
         <div>
           <span className="art-popup-handle" aria-hidden="true" />
-          <FontAwesomeIcon
-            onClick={closePopup}
-            icon={faClose}
-            className={showPopup ? "close-popup-icon" : ""}
-          />
-          <h1 key={`title-${showKey}`} className={`art-slide-in-${slideDirection}`}>{art[showKey]?.name}</h1>
+          <button type="button" className="close-popup-icon art-popup-close" aria-label="Close" onClick={closePopup}>
+            <FontAwesomeIcon icon={faClose} />
+          </button>
+          <h1 id="art-popup-title" key={`title-${showKey}`} className={`art-slide-in-${slideDirection}`}>{art[showKey]?.name}</h1>
           <div className={"arts-section"} onClick={(e) => e.target === e.currentTarget && closePopup()}>
             <img
               key={showKey}
+              ref={popupImageRef}
               src={popupImage}
               alt={art[showKey]?.name}
               className={`art-full-popup art-slide-in-${slideDirection}${popupRatio ? " art-image--fit" : ""}`}
               style={ratioStyle}
               onLoad={rememberRatio}
               onClick={handleImageClick}
+              role="button"
+              tabIndex={0}
+              aria-label={`View ${art[showKey]?.name} full screen`}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setShowFullImage(true);
+                }
+              }}
             />
           </div>
           <div className="art-nav">
