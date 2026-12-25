@@ -8,7 +8,6 @@
   // which conflicts with our .container class and caps content width. This overrides it.
   max-width: none;
   will-change: contents;
-  min-height: 100vh;
   position: relative;
   opacity: 0;
   z-index: 1;
@@ -77,6 +76,16 @@
   }
 }
 
+// On the single scrolling page, sections are as tall as their content. Only Home (the hero fills the
+// screen) and Contact (its text zone is positioned against the section; as the last section, filling
+// the screen is natural) keep a full-screen minimum, and only on wide screens
+@media screen and (min-width: 1201px) {
+  .container.home-page,
+  .container.contact-page {
+    min-height: 100vh;
+  }
+}
+
 // Mobile: sections are content-height, no forced full-viewport
 @media screen and (max-width: 1200px) {
   .container {
@@ -138,8 +147,10 @@
     }
   }
 
+  // The only space below each section's content; with the next title's top margin it makes one
+  // consistent gap between sections (the sections no longer add their own bottom padding)
   .scroll-section {
-    padding-bottom: 80px;
+    padding-bottom: 40px;
 
     & + .scroll-section {
       border-top: 1px solid rgba(var(--color-accent-rgb), 0.08);
