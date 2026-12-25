@@ -1,14 +1,24 @@
 import "./index.scss";
 import Sidebar from "../Sidebar";
 import { useLocation, useNavigate } from "react-router-dom";
-import { useEffect, useRef } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import Home from "../Home";
-import Projects from "../Projects";
-import Skills from "../Skills";
-import Career from "../Career";
-import PaperShelf from "../PaperShelf";
-import ArtGallery from "../ArtGallery";
-import Contact from "../Contact";
+
+// Sections below the hero load as separate chunks, fetched straight after the first paint
+const Projects = lazy(() => import("../Projects"));
+const Skills = lazy(() => import("../Skills"));
+const Career = lazy(() => import("../Career"));
+const PaperShelf = lazy(() => import("../PaperShelf"));
+const ArtGallery = lazy(() => import("../ArtGallery"));
+const Contact = lazy(() => import("../Contact"));
+
+// Rendered inside the sections' Suspense boundary, so its effect runs once they have all loaded
+const SectionsLoaded = ({ onLoad }) => {
+  useEffect(() => {
+    onLoad();
+  }, [onLoad]);
+  return null;
+};
 
 const SECTION_MAP = {
   "/": "home",
@@ -29,6 +39,11 @@ const Layout = () => {
   const navigate = useNavigate();
   const navigatingFromObserver = useRef(false);
   const isFirstRender = useRef(true);
+  // The path the page was last scrolled to (or that the scroll observer set)
+  const scrolledPath = useRef(null);
+  // True once the lazy sections are on the page; deep links wait for it before scrolling
+  const [sectionsLoaded, setSectionsLoaded] = useState(false);
+  const markSectionsLoaded = useRef(() => setSectionsLoaded(true)).current;
   // Stable ref so the observer effect never needs to re-run when navigate changes
   const navigateRef = useRef(navigate);
   navigateRef.current = navigate;
@@ -39,9 +54,17 @@ const Layout = () => {
 
   // On direct URL visit or back/forward navigation, scroll to the matching section
   useEffect(() => {
-    if (navigatingFromObserver.current) return;
+    if (navigatingFromObserver.current) {
+      scrolledPath.current = location.pathname;
+      return;
+    }
     const sectionId = SECTION_MAP[location.pathname];
     if (!sectionId) return;
+    // Already scrolled for this path (this run is only because the sections finished loading)
+    if (scrolledPath.current === location.pathname) return;
+    // Scroll only once every section above the target is laid out
+    if (sectionId !== "home" && !sectionsLoaded) return;
+    scrolledPath.current = location.pathname;
     const behavior = isFirstRender.current ? "auto" : "smooth";
     isFirstRender.current = false;
     setTimeout(() => {
@@ -51,10 +74,13 @@ const Layout = () => {
         document.getElementById(sectionId)?.scrollIntoView({ behavior });
       }
     }, 50);
-  }, [location.pathname]);
+  }, [location.pathname, sectionsLoaded]);
 
   // Keep URL in sync as user scrolls through sections
   useEffect(() => {
+    // Wait for the lazy sections: until then the page is only the hero, and the observer would
+    // rewrite a deep link such as /art-gallery?art=... to / before the gallery can read it
+    if (!sectionsLoaded) return;
     const observer = new IntersectionObserver(
       (entries) => {
         // Update ratios for all changed entries
@@ -93,7 +119,7 @@ const Layout = () => {
     });
 
     return () => observer.disconnect();
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [sectionsLoaded]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
     <div className={"App"}>
@@ -102,24 +128,28 @@ const Layout = () => {
         <section id="home" className="scroll-section">
           <Home />
         </section>
-        <section id="projects" className="scroll-section">
-          <Projects />
-        </section>
-        <section id="skills" className="scroll-section">
-          <Skills />
-        </section>
-        <section id="career" className="scroll-section">
-          <Career />
-        </section>
-        <section id="paper-shelf" className="scroll-section">
-          <PaperShelf />
-        </section>
-        <section id="art-gallery" className="scroll-section">
-          <ArtGallery />
-        </section>
-        <section id="contact" className="scroll-section">
-          <Contact />
-        </section>
+        {/* One boundary, so the sections appear together instead of shifting the page one by one */}
+        <Suspense fallback={null}>
+          <section id="projects" className="scroll-section">
+            <Projects />
+          </section>
+          <section id="skills" className="scroll-section">
+            <Skills />
+          </section>
+          <section id="career" className="scroll-section">
+            <Career />
+          </section>
+          <section id="paper-shelf" className="scroll-section">
+            <PaperShelf />
+          </section>
+          <section id="art-gallery" className="scroll-section">
+            <ArtGallery />
+          </section>
+          <section id="contact" className="scroll-section">
+            <Contact />
+          </section>
+          <SectionsLoaded onLoad={markSectionsLoaded} />
+        </Suspense>
       </main>
     </div>
   );
