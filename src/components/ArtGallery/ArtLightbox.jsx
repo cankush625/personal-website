@@ -2,10 +2,14 @@ import { useEffect, useRef, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faClose } from "@fortawesome/free-solid-svg-icons";
 import { originalArtImage } from "../../lib/artImage";
+import useFocusTrap from "../../hooks/useFocusTrap";
 
 const MAX_SCALE = 4;
 // Zoom level for a double-tap or a click
 const TAP_SCALE = 2.5;
+// Keyboard: each + / - press zooms by this factor; arrow keys pan this far while zoomed
+const KEY_ZOOM = 1.5;
+const KEY_PAN = 80;
 const DOUBLE_TAP_MS = 300;
 // How far a pointer may move and still count as a tap rather than a drag
 const TAP_SLOP = 8;
@@ -69,6 +73,30 @@ const ArtLightbox = ({ thumbnail, src, alt, className, style, onLoad, onClose, o
   }, [view.scale, original, thumbnail]);
 
   useEffect(() => () => clearTimeout(tapTimerRef.current), []);
+
+  useFocusTrap(containerRef, true);
+
+  // Keyboard zoom: + and - zoom around the centre, 0 resets, arrow keys pan while zoomed
+  // (when not zoomed, arrow keys still go to the next or previous painting)
+  const handleKeyDown = (e) => {
+    const current = viewRef.current;
+    const box = containerRef.current.getBoundingClientRect();
+    const centreX = box.left + box.width / 2;
+    const centreY = box.top + box.height / 2;
+    let next = null;
+    if (e.key === "+" || e.key === "=") next = zoomAt(centreX, centreY, current.scale * KEY_ZOOM, current);
+    else if (e.key === "-" || e.key === "_") next = zoomAt(centreX, centreY, current.scale / KEY_ZOOM, current);
+    else if (e.key === "0") next = NOT_ZOOMED;
+    else if (current.scale > 1) {
+      const pan = { ArrowLeft: [KEY_PAN, 0], ArrowRight: [-KEY_PAN, 0], ArrowUp: [0, KEY_PAN], ArrowDown: [0, -KEY_PAN] }[e.key];
+      if (pan) next = clamp({ ...current, x: current.x + pan[0], y: current.y + pan[1] });
+    }
+    if (!next) return;
+    e.preventDefault();
+    // Keep the gallery's own arrow-key navigation from also switching paintings
+    e.stopPropagation();
+    setView(next);
+  };
 
   // Wheel and trackpad: pinch (ctrlKey) or a mouse wheel zooms; two-finger scrolling pans when zoomed.
   // Registered natively so it can preventDefault and keep the gallery from switching paintings.
@@ -194,7 +222,16 @@ const ArtLightbox = ({ thumbnail, src, alt, className, style, onLoad, onClose, o
       onPointerMove={handlePointerMove}
       onPointerUp={handlePointerUp}
       onPointerCancel={handlePointerUp}
+      onKeyDown={handleKeyDown}
+      role="dialog"
+      aria-modal="true"
+      aria-label={`${alt}, full screen`}
+      aria-describedby="art-lightbox-help"
+      tabIndex={-1}
     >
+      <p id="art-lightbox-help" className="visually-hidden">
+        Plus and minus zoom, arrow keys move around while zoomed, zero resets, Escape closes.
+      </p>
       <img
         ref={imgRef}
         src={original || src}
