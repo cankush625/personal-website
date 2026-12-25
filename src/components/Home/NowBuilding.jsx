@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowRight } from "@fortawesome/free-solid-svg-icons";
 import projects from "../../data/projects";
+import { showProject } from "../Projects/showProject";
 
 const CYCLE_MS = 3000;
-const HIGHLIGHT_MS = 1600;
 
 // Projects to advertise on Home: featured, visible and still being built
 const featured = projects.filter((p) => p.featured && !p.hidden && p.status === "building");
@@ -27,18 +27,15 @@ const NowBuilding = () => {
   if (featured.length === 0) return null;
 
   const current = featured[index];
-  // With reduced motion every featured name is shown at once, so the click goes to the section
-  const targetId = reducedMotion ? "projects" : `project-${current.slug}`;
 
   const handleClick = (e) => {
     e.preventDefault();
-    const target = document.getElementById(targetId);
-    // No navigate(): Layout would then scroll to the section top; its scroll observer updates the URL instead
-    target?.scrollIntoView({ behavior: reducedMotion ? "auto" : "smooth", block: "center" });
-    if (!reducedMotion && target) {
-      // Briefly highlight the card so it's clear which project the pill pointed to
-      target.classList.add("project-card--highlight");
-      setTimeout(() => target.classList.remove("project-card--highlight"), HIGHLIGHT_MS);
+    // No navigate(): Layout would then scroll to the section top; its scroll observer updates the URL instead.
+    // With reduced motion every featured name is shown at once, so the click goes to the section
+    if (reducedMotion) {
+      document.getElementById("projects")?.scrollIntoView({ behavior: "auto" });
+    } else {
+      showProject(current.slug);
     }
   };
 

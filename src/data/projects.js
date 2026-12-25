@@ -3,6 +3,7 @@
 // featured: true shows a "building" project in the Home "Now building" pill (keep it to 1-3)
 // hidden: true keeps the project in this file but hides it from the site
 // links (all optional): live, github, appStore, productHunt
+// Each project gets a share link, /project/<slug>, with its own link preview
 let projects = [
   {
     slug: "quell",
