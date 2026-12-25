@@ -1,33 +1,24 @@
 import "./App.scss";
-import { lazy, Suspense } from "react";
 import { Route, Routes } from "react-router-dom";
 import Layout from "./components/Layout";
-import Home from "./components/Home";
 import ArtRedirect from "./components/ArtGallery/ArtRedirect";
 
-const Contact = lazy(() => import("./components/Contact"));
-const Skills = lazy(() => import("./components/Skills"));
-const ArtGallery = lazy(() => import("./components/ArtGallery"));
-const Career = lazy(() => import("./components/Career"));
-const PaperShelf = lazy(() => import("./components/PaperShelf"));
-const Projects = lazy(() => import("./components/Projects"));
-
+// Layout renders every section on one scrolling page (and lazy-loads those below the hero), so the
+// section routes only need to match their paths; Layout scrolls to the matching section
 function App() {
   return (
-    <Suspense fallback={null}>
-      <Routes>
-        <Route path={"/art/:slug"} element={<ArtRedirect />} />
-        <Route path={"/"} element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path={"projects"} element={<Projects />} />
-          <Route path={"skills"} element={<Skills />} />
-          <Route path={"career"} element={<Career />} />
-          <Route path={"paper-shelf"} element={<PaperShelf />} />
-          <Route path={"art-gallery"} element={<ArtGallery />} />
-          <Route path={"contact"} element={<Contact />} />
-        </Route>
-      </Routes>
-    </Suspense>
+    <Routes>
+      <Route path={"/art/:slug"} element={<ArtRedirect />} />
+      <Route path={"/"} element={<Layout />}>
+        <Route index />
+        <Route path={"projects"} />
+        <Route path={"skills"} />
+        <Route path={"career"} />
+        <Route path={"paper-shelf"} />
+        <Route path={"art-gallery"} />
+        <Route path={"contact"} />
+      </Route>
+    </Routes>
   );
 }
 
