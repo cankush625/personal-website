@@ -101,7 +101,7 @@ const artPage = (site, artwork) => {
 
 const STATUS_LABEL = { building: "Building", live: "Live", paused: "Paused", archived: "Archived" };
 
-// Projects have no image yet, so the preview uses the site's default image (the logo)
+// The preview uses the project's logo when it has one, otherwise the site's default image
 const projectPage = (site, project, defaultImage) =>
   sharePage({
     url: `${site}/project/${project.slug}`,
@@ -109,7 +109,7 @@ const projectPage = (site, project, defaultImage) =>
     title: `${project.name} | Ankush Chavan`,
     ogTitle: project.name,
     description: `${project.tagline} ${STATUS_LABEL[project.status]} · ${project.stack.join(", ")}`,
-    image: defaultImage,
+    image: project.logo ? `${site}${project.logo}` : defaultImage,
     imageAlt: project.name,
     largeImage: false,
   });

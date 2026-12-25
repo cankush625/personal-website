@@ -1,22 +1,19 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import AnimatedLetters from "../AnimatedLetters";
 import "./index.scss";
 import { Helmet } from "react-helmet-async";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowUpRightFromSquare, faCheck, faLink } from "@fortawesome/free-solid-svg-icons";
-import { faAppStoreIos, faGithub, faProductHunt } from "@fortawesome/free-brands-svg-icons";
-import { useLocation } from "react-router-dom";
+import { faCheck, faLink } from "@fortawesome/free-solid-svg-icons";
+import { useLocation, useNavigate } from "react-router-dom";
 import projects from "../../data/projects";
+import useScrollLock from "../../hooks/useScrollLock";
 import { showProject } from "./showProject";
+import { formatMonth, LINK_TYPES, StatusBadge } from "./projectMeta";
+import ProjectPopup from "./ProjectPopup";
 
 const STATUS_ORDER = ["building", "live", "paused", "archived"];
-const STATUS_LABEL = { building: "Building", live: "Live", paused: "Paused", archived: "Archived" };
-const LINK_TYPES = [
-  { key: "live", label: "Website", icon: faArrowUpRightFromSquare },
-  { key: "github", label: "GitHub", icon: faGithub },
-  { key: "appStore", label: "App Store", icon: faAppStoreIos },
-  { key: "productHunt", label: "Product Hunt", icon: faProductHunt },
-];
+const PROJECTS_PATH = "/projects";
 
 // Building first, then live, paused, archived; newest first within each status
 const visibleProjects = projects
@@ -27,28 +24,50 @@ const visibleProjects = projects
       b.startedAt.localeCompare(a.startedAt)
   );
 
-// "2026-12" -> "Dec 2026"
-const formatMonth = (yearMonth) =>
-  new Date(`${yearMonth}-01T00:00:00`).toLocaleDateString("en-US", { month: "short", year: "numeric" });
-
-// After Layout has scrolled to the section (deep links), so the card scroll comes last
-const DEEP_LINK_DELAY_MS = 300;
-
 const Projects = () => {
   const [letterClass, setLetterClass] = useState("text-animate");
   const location = useLocation();
+  const navigate = useNavigate();
   // Read ?project= on first render, before Layout's scroll observer can change the URL
   const initialSlugRef = useRef(new URLSearchParams(location.search).get("project"));
+  const [urlChecked, setUrlChecked] = useState(false);
+  // Slug of the project whose details popup is open, or null
+  const [openSlug, setOpenSlug] = useState(null);
   // Slug of the project whose link was just copied
   const [copiedSlug, setCopiedSlug] = useState(null);
+  const openProject = visibleProjects.find((p) => p.slug === openSlug);
 
-  // /projects?project=<slug> (from a /project/<slug> share link): go to that card and highlight it
+  useScrollLock(Boolean(openProject), "projects");
+
   useEffect(() => {
-    const slug = initialSlugRef.current;
-    if (!slug || !visibleProjects.some((p) => p.slug === slug)) return;
-    const timer = setTimeout(() => showProject(slug, { smooth: false }), DEEP_LINK_DELAY_MS);
+    const timer = setTimeout(() => setLetterClass("text-animate-hover"), 3000);
     return () => clearTimeout(timer);
   }, []);
+
+  // /projects?project=<slug> (from a /project/<slug> share link): open that project's details
+  useEffect(() => {
+    const slug = initialSlugRef.current;
+    if (slug && visibleProjects.some((p) => p.slug === slug)) {
+      // Put the card on screen before the popup's scroll lock pins the page in place
+      showProject(slug, { smooth: false, highlight: false });
+      setOpenSlug(slug);
+    }
+    setUrlChecked(true);
+  }, []);
+
+  // Keep ?project= in sync with the open popup while the Projects section is active
+  useEffect(() => {
+    if (!urlChecked || location.pathname !== PROJECTS_PATH) return;
+    const params = new URLSearchParams(location.search);
+    if (params.get("project") === (openSlug ?? null)) return;
+    if (openSlug) {
+      params.set("project", openSlug);
+    } else {
+      params.delete("project");
+    }
+    const search = params.toString();
+    navigate({ pathname: PROJECTS_PATH, search: search ? `?${search}` : "" }, { replace: true });
+  }, [urlChecked, openSlug, location.pathname, location.search, navigate]);
 
   useEffect(() => {
     if (!copiedSlug) return;
@@ -68,10 +87,7 @@ const Projects = () => {
     }
   };
 
-  useEffect(() => {
-    const timer = setTimeout(() => setLetterClass("text-animate-hover"), 3000);
-    return () => clearTimeout(timer);
-  }, []);
+  const closePopup = useCallback(() => setOpenSlug(null), []);
 
   return (
     <>
@@ -90,12 +106,16 @@ const Projects = () => {
         <div className="projects-grid">
           {visibleProjects.map((project) => (
             <article className="project-card" id={`project-${project.slug}`} key={project.slug}>
+              {/* Covers the card so clicking anywhere on it opens the details; the links sit above it */}
+              <button
+                type="button"
+                className="project-open"
+                aria-label={`${project.name} details`}
+                onClick={() => setOpenSlug(project.slug)}
+              />
               <div className="project-card-header">
                 <h3 className="project-name">{project.name}</h3>
-                <span className={`project-status project-status--${project.status}`}>
-                  {project.status === "building" && <span className="project-status-dot" aria-hidden="true" />}
-                  {STATUS_LABEL[project.status]}
-                </span>
+                <StatusBadge status={project.status} />
               </div>
               <p className="project-tagline">{project.tagline}</p>
               <ul className="project-stack">
@@ -133,6 +153,18 @@ const Projects = () => {
           ))}
         </div>
       </div>
+      {/* Rendered into <body>: the section's fade-in animation would otherwise trap the fixed popup in
+          its own layer, off-centre and under the phone's social-links bar */}
+      {openProject &&
+        createPortal(
+          <ProjectPopup
+            project={openProject}
+            onClose={closePopup}
+            onCopyLink={() => copyProjectLink(openProject)}
+            linkCopied={copiedSlug === openProject.slug}
+          />,
+          document.body
+        )}
     </>
   );
 };
