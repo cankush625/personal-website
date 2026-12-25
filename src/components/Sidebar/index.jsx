@@ -23,8 +23,15 @@ import {
   faTwitter,
 } from "@fortawesome/free-brands-svg-icons";
 import { useState } from "react";
+import projects from "../../data/projects";
 
 const SHOW_INSTAGRAM = import.meta.env.VITE_SHOW_INSTAGRAM === "true";
+
+// Same projects as the Home "Now building" pill: featured, visible and still being built
+const BUILDING = projects
+  .filter((p) => p.featured && !p.hidden && p.status === "building")
+  .map((p) => p.name)
+  .join(" · ");
 
 const Sidebar = () => {
   const [showNav, setShowNav] = useState(false);
@@ -58,8 +65,18 @@ const Sidebar = () => {
           href="#projects"
           className={`projects-link${isActive("/projects") ? " active" : ""}`}
           onClick={(e) => handleNavClick(e, "projects", "/projects")}
+          aria-label={BUILDING ? `Projects, building ${BUILDING}` : "Projects"}
         >
           <FontAwesomeIcon icon={faRocket} color="var(--color-icon-muted)" />
+          {BUILDING && (
+            <>
+              <span className="nav-building-dot" aria-hidden="true" />
+              {/* Flyout beside the sidebar on desktop; a line under "PROJECTS" in the phone menu */}
+              <span className="nav-building" aria-hidden="true">
+                <span className="nav-building-label">Building</span> {BUILDING}
+              </span>
+            </>
+          )}
         </a>
         {/*Hidden About section because the about section content has been*/}
         {/*moved to home page*/}
