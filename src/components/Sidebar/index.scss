@@ -87,6 +87,61 @@
       &:after {
         content: "PROJECTS";
       }
+
+      // Pulsing dot on the rocket: something is being built right now
+      .nav-building-dot {
+        position: absolute;
+        top: 13px;
+        left: calc(50% + 9px);
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--color-accent);
+        animation: navBuildingPulse 1.8s ease-out infinite;
+        transition: opacity 0.3s ease-out;
+      }
+
+      // "Building Quell" flyout, shown beside the sidebar on hover or keyboard focus
+      .nav-building {
+        position: absolute;
+        top: 50%;
+        left: calc(100% + 10px);
+        transform: translate(-6px, -50%);
+        padding: 6px 12px;
+        border-radius: 20px;
+        border: 1px solid rgba(var(--color-accent-rgb), 0.4);
+        background: var(--color-bg-surface);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+        color: var(--color-text-primary);
+        font-size: 12px;
+        font-weight: 500;
+        line-height: 1.4;
+        letter-spacing: normal;
+        white-space: nowrap;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s ease-out, transform 0.2s ease-out;
+      }
+
+      .nav-building-label {
+        color: var(--color-accent);
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+
+      &:hover,
+      &:focus-visible {
+        .nav-building-dot {
+          opacity: 0;
+        }
+
+        .nav-building {
+          opacity: 1;
+          transform: translate(0, -50%);
+        }
+      }
     }
 
     a.skills-link {
@@ -164,6 +219,21 @@
   display: none;
 }
 
+@keyframes navBuildingPulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(var(--color-accent-rgb), 0.6);
+  }
+  100% {
+    box-shadow: 0 0 0 7px rgba(var(--color-accent-rgb), 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .nav-bar nav a.projects-link .nav-building-dot {
+    animation: none;
+  }
+}
+
 @media screen and (max-width: 1200px) {
   .nav-bar {
     background: transparent;
@@ -197,6 +267,40 @@
         position: initial;
         width: auto;
         margin-left: 10px;
+      }
+
+      // Phone menu: "Building Quell" sits after the PROJECTS label instead of in a flyout
+      a.projects-link {
+        .nav-building-dot {
+          display: none;
+        }
+
+        // Wraps onto its own line under the icon and label, so the row stays centred
+        flex-wrap: wrap;
+        height: auto;
+        line-height: 1;
+        padding: 14px 0;
+        row-gap: 8px;
+
+        .nav-building {
+          position: static;
+          order: 3;
+          flex-basis: 100%;
+          padding: 0;
+          border: none;
+          background: none;
+          box-shadow: none;
+          transform: none;
+          opacity: 1;
+          color: var(--color-text-muted);
+          font-size: 13px;
+          text-align: center;
+        }
+
+        &:hover .nav-building,
+        &:focus-visible .nav-building {
+          transform: none;
+        }
       }
 
       a svg {
