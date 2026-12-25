@@ -131,7 +131,7 @@ let skillCategories = [
         ],
       },
       {
-        factorName: "Frameworks",
+        factorName: "Frameworks & Runtimes",
         skillList: [
           {
             name: "Django",
