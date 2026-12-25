@@ -41,6 +41,9 @@ const Layout = () => {
   const isFirstRender = useRef(true);
   // The path the page was last scrolled to (or that the scroll observer set)
   const scrolledPath = useRef(null);
+  // False until the page has made its first scroll to the URL's section; the scroll observer leaves
+  // the URL alone until then, so it can't swap /projects?project=... for / while still on the hero
+  const initialScrollDone = useRef(false);
   // True once the lazy sections are on the page; deep links wait for it before scrolling
   const [sectionsLoaded, setSectionsLoaded] = useState(false);
   const markSectionsLoaded = useRef(() => setSectionsLoaded(true)).current;
@@ -65,7 +68,8 @@ const Layout = () => {
     // Scroll only once every section above the target is laid out
     if (sectionId !== "home" && !sectionsLoaded) return;
     scrolledPath.current = location.pathname;
-    const behavior = isFirstRender.current ? "auto" : "smooth";
+    // "instant", not "auto": the site sets CSS scroll-behavior: smooth, which "auto" would follow
+    const behavior = isFirstRender.current ? "instant" : "smooth";
     isFirstRender.current = false;
     setTimeout(() => {
       if (sectionId === "home") {
@@ -73,6 +77,7 @@ const Layout = () => {
       } else {
         document.getElementById(sectionId)?.scrollIntoView({ behavior });
       }
+      initialScrollDone.current = true;
     }, 50);
   }, [location.pathname, sectionsLoaded]);
 
@@ -87,6 +92,8 @@ const Layout = () => {
         entries.forEach((entry) => {
           sectionRatios.current[entry.target.id] = entry.intersectionRatio;
         });
+        // The scroll after it fires the observer again with the right section
+        if (!initialScrollDone.current) return;
 
         // Always activate the section with the highest visible ratio
         const topId = Object.entries(sectionRatios.current).sort(

@@ -1,6 +1,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import artCategories from "../src/data/arts.js";
+import projects from "../src/data/projects.js";
 import { artSlug } from "../src/lib/slug.js";
 import { sizedArtImage } from "../src/lib/artImage.js";
 
@@ -52,15 +53,10 @@ const sectionPage = (indexHtml, site, slug, { title, description }) => {
   return html;
 };
 
-const artPage = (site, artwork) => {
-  const slug = artSlug(artwork);
-  const url = `${site}/art/${slug}`;
-  const target = `/art-gallery?art=${slug}`;
-  const title = `${artwork.name} | Ankush Chavan`;
-  const description = `${artwork.description} by Ankush Chavan · ${artwork.creationDate}`;
-  const image = sizedArtImage(artwork.image, PREVIEW_IMAGE_SIZE);
+// A share page: bots read the tags and don't run JS; people are sent straight on to the target.
+// largeImage picks the big preview card (paintings) over the small one (the square site logo).
+const sharePage = ({ url, target, title, ogTitle, description, image, imageAlt, largeImage }) => {
   const e = escapeHtml;
-  // Bots read the tags and don't run JS; people are sent straight on to the gallery
   return `<!doctype html>
 <html lang="en">
   <head>
@@ -72,22 +68,51 @@ const artPage = (site, artwork) => {
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Ankush Chavan" />
     <meta property="og:url" content="${e(url)}" />
-    <meta property="og:title" content="${e(artwork.name)}" />
+    <meta property="og:title" content="${e(ogTitle)}" />
     <meta property="og:description" content="${e(description)}" />
     <meta property="og:image" content="${e(image)}" />
-    <meta property="og:image:alt" content="${e(artwork.name)}" />
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="${e(artwork.name)}" />
+    <meta property="og:image:alt" content="${e(imageAlt)}" />
+    <meta name="twitter:card" content="${largeImage ? "summary_large_image" : "summary"}" />
+    <meta name="twitter:title" content="${e(ogTitle)}" />
     <meta name="twitter:description" content="${e(description)}" />
     <meta name="twitter:image" content="${e(image)}" />
     <script>window.location.replace(${JSON.stringify(target)});</script>
   </head>
   <body>
-    <p><a href="${e(target)}">View “${e(artwork.name)}” in the art gallery</a></p>
+    <p><a href="${e(target)}">View “${e(ogTitle)}” on ankushchavan.com</a></p>
   </body>
 </html>
 `;
 };
+
+const artPage = (site, artwork) => {
+  const slug = artSlug(artwork);
+  return sharePage({
+    url: `${site}/art/${slug}`,
+    target: `/art-gallery?art=${slug}`,
+    title: `${artwork.name} | Ankush Chavan`,
+    ogTitle: artwork.name,
+    description: `${artwork.description} by Ankush Chavan · ${artwork.creationDate}`,
+    image: sizedArtImage(artwork.image, PREVIEW_IMAGE_SIZE),
+    imageAlt: artwork.name,
+    largeImage: true,
+  });
+};
+
+const STATUS_LABEL = { building: "Building", live: "Live", paused: "Paused", archived: "Archived" };
+
+// Projects have no image yet, so the preview uses the site's default image (the logo)
+const projectPage = (site, project, defaultImage) =>
+  sharePage({
+    url: `${site}/project/${project.slug}`,
+    target: `/projects?project=${project.slug}`,
+    title: `${project.name} | Ankush Chavan`,
+    ogTitle: project.name,
+    description: `${project.tagline} ${STATUS_LABEL[project.status]} · ${project.stack.join(", ")}`,
+    image: defaultImage,
+    imageAlt: project.name,
+    largeImage: false,
+  });
 
 // Writes static HTML into the build output so link-preview bots (Slack, WhatsApp, LinkedIn, X) and
 // crawlers get real pages instead of the 404.html SPA redirect. GitHub Pages serves foo.html at /foo.
@@ -118,7 +143,19 @@ export default function staticPages() {
         fs.writeFileSync(path.join(artDir, `${artSlug(artwork)}.html`), artPage(site, artwork));
       }
 
-      console.log(`[static-pages] wrote ${SECTIONS.length} section pages and ${visibleArt.length} artwork share pages`);
+      // Under /project/ rather than /projects/, which would clash with projects.html on GitHub Pages
+      const projectDir = path.join(outDir, "project");
+      fs.mkdirSync(projectDir, { recursive: true });
+      const defaultImage = indexHtml.match(/<meta\s+property="og:image"\s+content="([^"]+)"/)?.[1];
+      if (!defaultImage) throw new Error('[static-pages] <meta property="og:image"> not found in index.html');
+      const visibleProjects = projects.filter((p) => !p.hidden);
+      for (const project of visibleProjects) {
+        fs.writeFileSync(path.join(projectDir, `${project.slug}.html`), projectPage(site, project, defaultImage));
+      }
+
+      console.log(
+        `[static-pages] wrote ${SECTIONS.length} section pages, ${visibleArt.length} artwork and ${visibleProjects.length} project share pages`
+      );
     },
   };
 }
