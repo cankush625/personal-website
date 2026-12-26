@@ -4,7 +4,8 @@ import { useEffect, useRef } from "react";
 // import DrawSVGPlugin from "gsap-trial/DrawSVGPlugin";
 // import gsap from "gsap-trial";
 
-const Logo = () => {
+// children sit beside the logo (the hero's featured painting)
+const Logo = ({ children }) => {
   const bgRef = useRef();
   const outlineLogoRef = useRef();
   const solidLogoRef = useRef();
@@ -51,6 +52,7 @@ const Logo = () => {
   return (
     <div className={"logo-container"} ref={bgRef}>
       <img ref={solidLogoRef} className={"solid-logo"} src={LogoS} alt={"A"} />
+      {children}
       {/*<svg*/}
       {/*  version="1.1"*/}
       {/*  xmlns="http://www.w3.org/2000/svg"*/}

@@ -299,3 +299,147 @@
     }
   }
 }
+
+/* Featured painting: a small tilted print in the empty space at the lower left of the logo */
+.featured-art {
+  position: absolute;
+  left: -30px;
+  top: 320px;
+  z-index: 2;
+  display: block;
+  width: 150px;
+  padding: 8px 8px 10px;
+  border-radius: 6px;
+  background: var(--color-bg-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
+  text-decoration: none;
+  transform: rotate(-7deg);
+  animation: featuredArtIn 0.9s 1.3s ease-out backwards;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+
+  &:hover,
+  &:focus-visible {
+    transform: rotate(-2deg) translateY(-6px) scale(1.04);
+    border-color: rgba(var(--color-accent-rgb), 0.6);
+    box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
+  }
+
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 4px;
+  }
+}
+
+.featured-art-frame {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--color-bg);
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.featured-art-placeholder {
+  filter: blur(8px);
+  transform: scale(1.1);
+}
+
+.featured-art-image {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+
+  &--loaded {
+    opacity: 1;
+  }
+}
+
+.featured-art-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 8px;
+  font-family: "Space Grotesk", sans-serif;
+}
+
+.featured-art-label {
+  color: var(--color-accent);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.featured-art-name {
+  overflow: hidden;
+  color: var(--color-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+@keyframes featuredArtIn {
+  0% {
+    opacity: 0;
+    transform: rotate(-14deg) translateY(24px);
+  }
+  100% {
+    opacity: 1;
+    transform: rotate(-7deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .featured-art {
+    animation: none;
+    transition: none;
+  }
+}
+
+/* Short laptop screens: the hero ends before the print would, so leave it out */
+@media screen and (min-width: 1201px) and (max-height: 660px) {
+  .featured-art {
+    display: none;
+  }
+}
+
+/* Phone and tablet: the small logo and the print sit side by side under the intro */
+@media screen and (max-width: 1200px) {
+  .home-page .logo-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 40px;
+    width: auto;
+    height: auto;
+    margin-top: 36px;
+
+    .solid-logo {
+      position: static;
+      width: 100px;
+      margin: 0;
+      flex-shrink: 0;
+    }
+  }
+
+  .featured-art {
+    position: relative;
+    left: auto;
+    top: auto;
+    width: 116px;
+    padding: 6px 6px 8px;
+  }
+
+  .featured-art-name {
+    font-size: 11px;
+  }
+}
