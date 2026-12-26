@@ -49,13 +49,14 @@ const time = (text) => {
 // Newest first; items without a date ("In Progress") come before everything else
 const byDateDesc = (field) => (a, b) => (time(b[field]) ?? Infinity) - (time(a[field]) ?? Infinity);
 
-// Papers lead the row (published research), then books and articles; newest first within each kind
+// Papers lead the row (published research), then books, then articles. Within each kind the order
+// is the one in the data file, so the most important pieces can be placed first by hand.
 const WRITTEN_ORDER = { paper: 0, book: 1, article: 2 };
 const WRITTEN = [
   ...withKind(papers.written, "paper"),
   ...withKind(blogs.written, "article"),
   ...withKind(books.written, "book"),
-].sort((a, b) => WRITTEN_ORDER[a.kind] - WRITTEN_ORDER[b.kind] || byDateDesc("writtenDate")(a, b));
+].sort((a, b) => WRITTEN_ORDER[a.kind] - WRITTEN_ORDER[b.kind]);
 
 // Books lead the reading list (in progress first, then newest), then papers and articles by date
 const READING_ORDER = { book: 0, paper: 1, article: 1 };

@@ -1,3 +1,4 @@
+// "written" articles appear in Paper Shelf's "Written by me" row in this order (after any papers)
 let blogs = {
   read: [
     {
@@ -57,6 +58,24 @@ let blogs = {
         "https://drive.google.com/thumbnail?id=1u1ZZMs_PfgnaB8TktvZNQ6rl9nyyZgKT&sz=w900-h900",
       link: "https://ankush-chavan.medium.com/introduction-to-observability-and-setting-up-distributed-tracing-using-jaeger-1c4a05a9e343",
       writtenDate: "Jun 25, 2023"
+    },
+    {
+      name: "Creating Complete Infrastructure to Launch Website Using Terraform and AWS",
+      description: "Provisioning infra on AWS using Terraform",
+      authors: "Ankush Chavan",
+      image:
+        "https://drive.google.com/thumbnail?id=1MdMEAuaQtvZTRb1uXSIRTxD6SZA1pviV&sz=w900-h900",
+      link: "https://ankush-chavan.medium.com/creating-complete-infrastructure-to-launch-website-using-terraform-and-aws-1be917b75be9",
+      writtenDate: "Jun 11, 2020"
+    },
+    {
+      name: "Integrating Ansible and Jenkins with Terraform to Automate Infra Provisioning",
+      description:
+        "Provisioning infra on AWS using Terraform with the help of Ansible and Jenkins",
+      authors: "Ankush Chavan",
+      image: "https://miro.medium.com/v2/resize:fit:1077/1*3ewRImzpkYHMHL-tzQunvA.png",
+      link: "https://ankush-chavan.medium.com/integrating-ansible-with-terraform-to-make-a-powerful-infrastructure-50795c36f78b",
+      writtenDate: "Jun 15, 2020"
     },
     {
       name: "How JavaScript Works?",
@@ -121,25 +140,6 @@ let blogs = {
       image: "https://miro.medium.com/v2/resize:fit:800/1*mTuS8YMw7ouv6huMmqnUhg.png",
       link: "https://ankush-chavan.medium.com/deploying-wordpress-application-on-custom-kubernetes-cluster-13c8db527611",
       writtenDate: "Mar 27, 2021"
-    },
-    {
-      name: "Creating Complete Infrastructure to Launch Website Using Terraform and AWS",
-      description: "Provisioning infra on AWS using Terraform",
-      authors: "Ankush Chavan",
-      image:
-        "https://drive.google.com/thumbnail?id=1MdMEAuaQtvZTRb1uXSIRTxD6SZA1pviV&sz=w900-h900",
-      link: "https://ankush-chavan.medium.com/creating-complete-infrastructure-to-launch-website-using-terraform-and-aws-1be917b75be9",
-      writtenDate: "Jun 11, 2020"
-    },
-    {
-      name: "Integrating Ansible and Jenkins with Terraform to Automate Infra Provisioning",
-      description:
-        "Provisioning infra on AWS using Terraform with the help of Ansible and Jenkins",
-      authors: "Ankush Chavan",
-      // No image: the earlier one was a screenshot of a different article, so the card shows a placeholder
-      image: "",
-      link: "https://ankush-chavan.medium.com/integrating-ansible-with-terraform-to-make-a-powerful-infrastructure-50795c36f78b",
-      writtenDate: "Jun 15, 2020"
     },
   ],
 };
