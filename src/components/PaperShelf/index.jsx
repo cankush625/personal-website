@@ -22,7 +22,7 @@ const MEDIUM_URL = "https://ankush-chavan.medium.com/";
 // fewer on phones, where cards are stacked one per row. The rest stay on the page, hidden, so
 // search engines still see them.
 const PREVIEW_COUNT = 8;
-const PHONE_PREVIEW_COUNT = 7;
+const PHONE_PREVIEW_COUNT = 4;
 // Matches the phone layout in index.scss (one card per row)
 const PHONE_QUERY = "(max-width: 600px)";
 
