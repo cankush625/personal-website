@@ -13,6 +13,7 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { artSlug } from "../../lib/slug";
 import { artCardImage, artPlaceholderImage } from "../../lib/artImage";
 import ArtLightbox from "./ArtLightbox";
+import { OPEN_ART_EVENT } from "./openArt";
 
 const SHOW_INSTAGRAM = import.meta.env.VITE_SHOW_INSTAGRAM === "true";
 const ART_PATH = "/art-gallery";
@@ -70,6 +71,21 @@ const ArtGallery = () => {
     }
     setUrlChecked(true);
   }, [art, urlChecked]);
+
+  // Open a painting asked for elsewhere on the page (the Home hero's featured painting), over the
+  // current scroll position, so closing it leaves the visitor where they were
+  useEffect(() => {
+    const handleOpen = (event) => {
+      const idx = art.findIndex((a) => artSlug(a) === event.detail);
+      if (idx === -1) return;
+      event.preventDefault();
+      setShowFullImage(false);
+      setShowKey(idx);
+      setShowPopup(true);
+    };
+    window.addEventListener(OPEN_ART_EVENT, handleOpen);
+    return () => window.removeEventListener(OPEN_ART_EVENT, handleOpen);
+  }, [art]);
 
   // Keep ?art= in sync with the open painting while the gallery section is active
   useEffect(() => {

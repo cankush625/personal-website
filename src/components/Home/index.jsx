@@ -6,6 +6,7 @@ import AnimatedLetters from "../AnimatedLetters";
 import Logo from "./Logo";
 import { Helmet } from "react-helmet-async";
 import NowBuilding from "./NowBuilding";
+import FeaturedArt from "./FeaturedArt";
 
 const Home = () => {
   const [letterClass, setLetterClass] = useState("text-animate");
@@ -103,7 +104,9 @@ const Home = () => {
           Contact Me
         </Link>
       </div>
-      <Logo />
+      <Logo>
+        <FeaturedArt />
+      </Logo>
     </div>
     </>
   );

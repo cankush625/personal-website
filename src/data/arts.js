@@ -1,10 +1,13 @@
 // Optional per-artwork field: instagramLink (URL of the Instagram post) shows a "View on Instagram" link in the popup
 // The link is only rendered when VITE_SHOW_INSTAGRAM=true
 // Optional per-artwork field: hidden: true keeps the artwork in this file but hides it from the gallery
+// Optional per-artwork field: heroPinned: true always shows it as a print on the Home hero
+// Optional per-artwork field: featured: true puts it in the Home hero's random pick; with none marked, any other visible painting can appear
 let artCategories = [
   {
     name: "Horse Painting",
     description: "Acrylic Painting",
+    heroPinned: true,
     image:
       "https://drive.google.com/thumbnail?id=1I5Q36Dehi-SugzCd0pWuv8XmmpyZtDiW&sz=w700-h700",
     creationDate: "July 10, 2022",
