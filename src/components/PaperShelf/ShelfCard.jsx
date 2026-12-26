@@ -1,6 +1,6 @@
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowUpRightFromSquare, faBook, faFileLines, faNewspaper } from "@fortawesome/free-solid-svg-icons";
-import { driveImage } from "../../lib/artImage";
+import { blurredImage, driveImage } from "../../lib/artImage";
 
 // Covers keep the size the data files ask Drive for (sz=w900-h900)
 const COVER_SIZE = 900;
@@ -52,8 +52,8 @@ const ShelfCard = ({ item, hidden, onSummary }) => {
       <div className="shelf-card-cover">
         {item.image ? (
           <>
-            {/* Blurred copy fills the space around covers shown whole (books; every card on phones) */}
-            <img className="shelf-card-backdrop" src={driveImage(item.image, COVER_SIZE)} alt="" aria-hidden="true" loading="lazy" />
+            {/* A blurred copy from the image server fills the space around covers shown whole */}
+            <img className="shelf-card-backdrop" src={blurredImage(item.image)} alt="" aria-hidden="true" loading="lazy" />
             <img className="shelf-card-image" src={driveImage(item.image, COVER_SIZE)} alt="" loading="lazy" />
           </>
         ) : (

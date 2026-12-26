@@ -84,6 +84,10 @@
   flex-direction: column;
   min-width: 0;
   overflow: hidden;
+  // Keeps the pill's blur within the card's own layer; with overflow: hidden and rounded corners
+  // on a moving card, browsers otherwise redraw the blur every frame
+  isolation: isolate;
+  will-change: transform;
   border-radius: 12px;
   border: 1px solid var(--color-border);
   background: var(--color-bg-surface);
@@ -129,7 +133,11 @@
     margin: 10px auto 0 10px;
     padding: 5px 10px;
     line-height: 0;
-    backdrop-filter: blur(1rem) saturate(160%)
+    backdrop-filter: blur(1rem) saturate(160%);
+    // Its own compositing layer, so the live blur isn't re-rendered (and doesn't flicker) while the
+    // card lifts on hover, nearby images load or the page scrolls
+    transform: translateZ(0);
+    backface-visibility: hidden;
   }
 }
 
@@ -156,7 +164,9 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: blur(24px) brightness(0.45);
+    // Already blurred by the image server (blurredImage), and darkened by opacity over the dark cover.
+    // No CSS blur/brightness filter: re-rendering a filtered layer under the pill made it flicker.
+    opacity: 0.45;
     transform: scale(1.2);
   }
 }
@@ -536,7 +546,7 @@
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: blur(20px) brightness(0.45);
+    opacity: 0.45;
     transform: scale(1.2);
   }
 
