@@ -54,11 +54,17 @@
 
 
 // Fixed column counts, so the "Show more" preview (index.jsx) always fills whole rows:
-// 4 on laptops and wider, 3 on small laptops and tablets, 2 on large phones, 1 on phones
+// 5 on big screens, 4 on laptops, 3 on small laptops and tablets, 2 on large phones, 1 on phones
 .shelf-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 20px;
+}
+
+@media screen and (min-width: 1800px) {
+  .shelf-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
 }
 
 @media screen and (max-width: 1279px) {

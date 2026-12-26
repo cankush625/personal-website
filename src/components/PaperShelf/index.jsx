@@ -19,12 +19,14 @@ const PAPER_SHELF_PATH = "/paper-shelf";
 // Every article is on Medium; "Written by me" lists a selection of them
 const MEDIUM_URL = "https://ankush-chavan.medium.com/";
 // Each group shows two full rows of cards until "Show more" is pressed, matching the grid's columns
-// in index.scss (4, 3 or 2), and 4 cards on phones, where they stack one per row. The rest stay on
+// in index.scss (5, 4, 3 or 2), and 4 cards on phones, where they stack one per row. The rest stay on
 // the page, hidden, so search engines still see them.
+const BIG_PREVIEW_COUNT = 10;
 const PREVIEW_COUNT = 8;
 const SMALL_PREVIEW_COUNT = 6;
 const TWO_COLUMN_PREVIEW_COUNT = 4;
 const PHONE_PREVIEW_COUNT = 4;
+const BIG_QUERY = "(min-width: 1800px)";
 const SMALL_QUERY = "(max-width: 1279px)";
 const TWO_COLUMN_QUERY = "(max-width: 899px)";
 const PHONE_QUERY = "(max-width: 600px)";
@@ -81,6 +83,7 @@ const PaperShelf = () => {
   const [filter, setFilter] = useState("all");
   const [showAllWritten, setShowAllWritten] = useState(false);
   const [showAllReading, setShowAllReading] = useState(false);
+  const isBig = useMediaQuery(BIG_QUERY);
   const isSmall = useMediaQuery(SMALL_QUERY);
   const isTwoColumn = useMediaQuery(TWO_COLUMN_QUERY);
   const isPhone = useMediaQuery(PHONE_QUERY);
@@ -90,7 +93,9 @@ const PaperShelf = () => {
       ? TWO_COLUMN_PREVIEW_COUNT
       : isSmall
         ? SMALL_PREVIEW_COUNT
-        : PREVIEW_COUNT;
+        : isBig
+          ? BIG_PREVIEW_COUNT
+          : PREVIEW_COUNT;
   // The reading list cards the current filter matches; "Show more" counts within these
   const filteredReading = READING.filter((item) => filter === "all" || item.kind === filter);
   // Slug of the item whose summary is open, or null when the popup is closed
