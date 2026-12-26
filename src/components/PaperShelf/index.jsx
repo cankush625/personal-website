@@ -17,8 +17,18 @@ import ShelfCard, { KINDS } from "./ShelfCard";
 const PAPER_SHELF_PATH = "/paper-shelf";
 // Every article is on Medium; "Written by me" lists a selection of them
 const MEDIUM_URL = "https://ankush-chavan.medium.com/";
-// The "Written by me" row shows this many until "Show all" is pressed (the rest stay on the page, hidden)
-const WRITTEN_PREVIEW = 6;
+// Each group shows this many cards (two rows of four on a laptop) until "Show more" is pressed;
+// the rest stay on the page, hidden, so search engines still see them
+const PREVIEW_COUNT = 8;
+
+// "Show N more" / "Show fewer" under a group of cards
+const ShowMoreButton = ({ total, expanded, onToggle }) =>
+  total > PREVIEW_COUNT ? (
+    <button type="button" className="shelf-show-all" aria-expanded={expanded} onClick={onToggle}>
+      {expanded ? "Show fewer" : `Show ${total - PREVIEW_COUNT} more`}
+      <FontAwesomeIcon icon={faChevronDown} className={expanded ? "flipped" : ""} aria-hidden="true" />
+    </button>
+  ) : null;
 
 // Each data file keeps read and written lists; tag every item with its kind
 const withKind = (items, kind) => (items ?? []).map((item) => ({ ...item, kind }));
@@ -62,6 +72,9 @@ const PaperShelf = () => {
   const [letterClass, setLetterClass] = useState("text-animate");
   const [filter, setFilter] = useState("all");
   const [showAllWritten, setShowAllWritten] = useState(false);
+  const [showAllReading, setShowAllReading] = useState(false);
+  // The reading list cards the current filter matches; "Show more" counts within these
+  const filteredReading = READING.filter((item) => filter === "all" || item.kind === filter);
   // Slug of the item whose summary is open, or null when the popup is closed
   const [openSlug, setOpenSlug] = useState(null);
   const showPopup = openSlug !== null;
@@ -144,22 +157,16 @@ const PaperShelf = () => {
                   <ShelfCard
                     key={slugify(item.name)}
                     item={item}
-                    hidden={!showAllWritten && idx >= WRITTEN_PREVIEW}
+                    hidden={!showAllWritten && idx >= PREVIEW_COUNT}
                     onSummary={() => setOpenSlug(slugify(item.name))}
                   />
                 ))}
               </div>
-              {WRITTEN.length > WRITTEN_PREVIEW && (
-                <button
-                  type="button"
-                  className="shelf-show-all"
-                  aria-expanded={showAllWritten}
-                  onClick={() => setShowAllWritten((shown) => !shown)}
-                >
-                  {showAllWritten ? "Show fewer" : `Show ${WRITTEN.length - WRITTEN_PREVIEW} more`}
-                  <FontAwesomeIcon icon={faChevronDown} className={showAllWritten ? "flipped" : ""} aria-hidden="true" />
-                </button>
-              )}
+              <ShowMoreButton
+                total={WRITTEN.length}
+                expanded={showAllWritten}
+                onToggle={() => setShowAllWritten((shown) => !shown)}
+              />
               {/* Only a selection is listed here; the rest of the articles are on Medium */}
               <a className="shelf-more-link" href={MEDIUM_URL} target="_blank" rel="noreferrer">
                 All my articles on Medium
@@ -186,15 +193,23 @@ const PaperShelf = () => {
               ))}
             </div>
             <div className="shelf-grid">
-              {READING.map((item) => (
-                <ShelfCard
-                  key={slugify(item.name)}
-                  item={item}
-                  hidden={filter !== "all" && item.kind !== filter}
-                  onSummary={() => setOpenSlug(slugify(item.name))}
-                />
-              ))}
+              {READING.map((item) => {
+                const position = filteredReading.indexOf(item);
+                return (
+                  <ShelfCard
+                    key={slugify(item.name)}
+                    item={item}
+                    hidden={position === -1 || (!showAllReading && position >= PREVIEW_COUNT)}
+                    onSummary={() => setOpenSlug(slugify(item.name))}
+                  />
+                );
+              })}
             </div>
+            <ShowMoreButton
+              total={filteredReading.length}
+              expanded={showAllReading}
+              onToggle={() => setShowAllReading((shown) => !shown)}
+            />
           </section>
         </div>
       </div>
