@@ -1,3 +1,4 @@
+import "../../styles/filterChips.scss";
 import "./index.scss";
 import AnimatedLetters from "../AnimatedLetters";
 import React, { useCallback, useEffect, useRef, useState } from "react";
@@ -7,13 +8,15 @@ import books from "../../data/books";
 import papers from "../../data/papers";
 import blogs from "../../data/blogs";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faChevronDown, faClose } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUpRightFromSquare, faChevronDown, faClose } from "@fortawesome/free-solid-svg-icons";
 import parse from "html-react-parser";
 import { useLocation, useNavigate } from "react-router-dom";
 import { slugify } from "../../lib/slug";
 import ShelfCard, { KINDS } from "./ShelfCard";
 
 const PAPER_SHELF_PATH = "/paper-shelf";
+// Every article is on Medium; "Written by me" lists a selection of them
+const MEDIUM_URL = "https://ankush-chavan.medium.com/";
 // The "Written by me" row shows this many until "Show all" is pressed (the rest stay on the page, hidden)
 const WRITTEN_PREVIEW = 6;
 
@@ -132,7 +135,7 @@ const PaperShelf = () => {
           {WRITTEN.length > 0 && (
             <section className="shelf-group" aria-labelledby="shelf-written-title">
               <h2 className="shelf-group-title" id="shelf-written-title">
-                Written by me <span className="shelf-group-count">{WRITTEN.length}</span>
+                Written by me
               </h2>
               <div className="shelf-grid">
                 {WRITTEN.map((item, idx) => (
@@ -151,32 +154,34 @@ const PaperShelf = () => {
                   aria-expanded={showAllWritten}
                   onClick={() => setShowAllWritten((shown) => !shown)}
                 >
-                  {showAllWritten ? "Show fewer" : `Show all ${WRITTEN.length}`}
+                  {showAllWritten ? "Show fewer" : `Show ${WRITTEN.length - WRITTEN_PREVIEW} more`}
                   <FontAwesomeIcon icon={faChevronDown} className={showAllWritten ? "flipped" : ""} aria-hidden="true" />
                 </button>
               )}
+              {/* Only a selection is listed here; the rest of the articles are on Medium */}
+              <a className="shelf-more-link" href={MEDIUM_URL} target="_blank" rel="noreferrer">
+                All my articles on Medium
+                <FontAwesomeIcon icon={faArrowUpRightFromSquare} aria-hidden="true" />
+              </a>
             </section>
           )}
 
           <section className="shelf-group" aria-labelledby="shelf-reading-title">
             <h2 className="shelf-group-title" id="shelf-reading-title">
-              Reading list <span className="shelf-group-count">{READING.length}</span>
+              Reading list
             </h2>
-            <div className="action-section" role="group" aria-label="Filter the reading list">
-              <ul>
-                {FILTERS.map(({ key, label, count }) => (
-                  <li key={key}>
-                    <button
-                      type="button"
-                      className={`action-button${filter === key ? " active-action-button" : ""}`}
-                      aria-pressed={filter === key}
-                      onClick={() => setFilter(key)}
-                    >
-                      {label} <span className="action-count">{count}</span>
-                    </button>
-                  </li>
-                ))}
-              </ul>
+            <div className="filter-bar" role="group" aria-label="Filter the reading list">
+              {FILTERS.map(({ key, label }) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`filter-btn${filter === key ? " filter-btn--active" : ""}`}
+                  aria-pressed={filter === key}
+                  onClick={() => setFilter(key)}
+                >
+                  {label}
+                </button>
+              ))}
             </div>
             <div className="shelf-grid">
               {READING.map((item) => (

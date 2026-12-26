@@ -36,7 +36,7 @@
   margin-bottom: 48px;
   text-align: left;
 
-  .action-section ul {
+  .filter-bar {
     margin-bottom: 20px;
   }
 }
@@ -52,18 +52,6 @@
   font-weight: 700;
 }
 
-.shelf-group-count,
-.action-count {
-  white-space: nowrap;
-  font-size: 0.6em;
-  font-weight: 600;
-  color: var(--color-text-subtle);
-}
-
-.active-action-button .action-count {
-  color: inherit;
-  opacity: 0.7;
-}
 
 .shelf-grid {
   display: grid;
@@ -311,6 +299,27 @@
   }
 }
 
+.shelf-more-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 20px 0 0 16px;
+  color: var(--color-accent);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  text-decoration: none;
+
+  svg {
+    font-size: 0.85em;
+  }
+
+  &:hover,
+  &:focus-visible {
+    text-decoration: underline;
+  }
+}
+
 .shelf-show-all {
   display: inline-flex;
   align-items: center;
@@ -339,60 +348,6 @@
   &:focus-visible {
     border-color: var(--color-accent);
     color: var(--color-accent);
-  }
-}
-
-.action-section {
-  ul {
-    padding: 4px;
-    margin: 0 0 8px;
-    display: flex;
-    justify-content: flex-start;
-    background: rgba(var(--color-bg-rgb), 0.5);
-    border-radius: 24px;
-    width: fit-content;
-    overflow: visible;
-
-    li {
-      padding: 0;
-      list-style: none;
-      display: block;
-      position: relative;
-      clear: both;
-    }
-  }
-
-  .active-action-button {
-    background: var(--color-accent);
-    color: var(--color-bg);
-    box-shadow: 0 2px 8px rgba(var(--color-accent-rgb), 0.4);
-
-    &:hover {
-      background: var(--color-accent);
-      color: var(--color-bg);
-    }
-  }
-}
-
-.action-button {
-  margin: 2px 4px;
-  padding: 0 20px;
-  height: 36px;
-  line-height: 36px;
-  border: none;
-  border-radius: 20px;
-  font-size: 13px;
-  color: var(--color-text-muted);
-  background: transparent;
-  text-transform: uppercase;
-  font-weight: 700;
-  letter-spacing: 0.05em;
-  transition: all 0.2s cubic-bezier(0.645, 0.045, 0.355, 1);
-  cursor: pointer;
-
-  &:hover {
-    color: var(--color-text-secondary);
-    background: rgba(255, 255, 255, 0.08);
   }
 }
 
@@ -565,19 +520,6 @@
     transform: scale(1.2);
   }
 
-  // Filter chips wrap instead of running off the screen
-  .paper-shelf-page .action-section ul {
-    flex-wrap: wrap;
-    width: auto;
-    border-radius: 18px;
-  }
-
-  .paper-shelf-page .action-button {
-    padding: 0 12px;
-    height: 32px;
-    line-height: 32px;
-    font-size: 11px;
-  }
 
   .shelf-card-body {
     padding: 12px;
