@@ -119,13 +119,19 @@
 
   .project-links {
     display: flex;
-    gap: 14px;
+    gap: 8px;
     // Above the card's open button, so the icons stay clickable
     position: relative;
     z-index: 2;
 
     a,
     .project-copy-link {
+      // At least 24x24px, so the icons are easy to tap
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      min-height: 24px;
       color: var(--color-text-muted);
       font-size: 16px;
       transition: color 0.2s ease;

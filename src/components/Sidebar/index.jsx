@@ -58,6 +58,7 @@ const Sidebar = () => {
           href="#home"
           className={isActive("/") ? "active" : ""}
           onClick={(e) => handleNavClick(e, "home", "/")}
+          aria-label="Home"
         >
           <FontAwesomeIcon icon={faHome} color="var(--color-icon-muted)" />
         </a>
@@ -87,6 +88,7 @@ const Sidebar = () => {
           href="#skills"
           className={`skills-link${isActive("/skills") ? " active" : ""}`}
           onClick={(e) => handleNavClick(e, "skills", "/skills")}
+          aria-label="Skills"
         >
           <FontAwesomeIcon icon={faCogs} color="var(--color-icon-muted)" />
         </a>
@@ -94,6 +96,7 @@ const Sidebar = () => {
           href="#career"
           className={`career-link${isActive("/career") ? " active" : ""}`}
           onClick={(e) => handleNavClick(e, "career", "/career")}
+          aria-label="Career"
         >
           <FontAwesomeIcon icon={faBriefcase} color="var(--color-icon-muted)" />
         </a>
@@ -101,6 +104,7 @@ const Sidebar = () => {
           href="#paper-shelf"
           className={`paper-shelf-link${isActive("/paper-shelf") ? " active" : ""}`}
           onClick={(e) => handleNavClick(e, "paper-shelf", "/paper-shelf")}
+          aria-label="Paper Shelf"
         >
           <FontAwesomeIcon icon={faBook} color="var(--color-icon-muted)" />
         </a>
@@ -108,6 +112,7 @@ const Sidebar = () => {
           href="#art-gallery"
           className={`art-gallery-link${isActive("/art-gallery") ? " active" : ""}`}
           onClick={(e) => handleNavClick(e, "art-gallery", "/art-gallery")}
+          aria-label="Art Gallery"
         >
           <FontAwesomeIcon icon={faImages} color="var(--color-icon-muted)" />
         </a>
@@ -115,6 +120,7 @@ const Sidebar = () => {
           href="#contact"
           className={`contact-link${isActive("/contact") ? " active" : ""}`}
           onClick={(e) => handleNavClick(e, "contact", "/contact")}
+          aria-label="Contact"
         >
           <FontAwesomeIcon icon={faEnvelope} color="var(--color-icon-muted)" />
         </a>
@@ -133,6 +139,7 @@ const Sidebar = () => {
               target={"_blank"}
               rel={"noreferrer"}
               href={"https://linkedin.com/in/ankushchavan"}
+              aria-label="LinkedIn"
             >
               <FontAwesomeIcon icon={faLinkedin} color={"var(--color-icon-muted)"} />
             </a>
@@ -142,6 +149,7 @@ const Sidebar = () => {
               target={"_blank"}
               rel={"noreferrer"}
               href={"https://github.com/cankush625"}
+              aria-label="GitHub"
             >
               <FontAwesomeIcon icon={faGithub} color={"var(--color-icon-muted)"} />
             </a>
@@ -151,6 +159,7 @@ const Sidebar = () => {
               target={"_blank"}
               rel={"noreferrer"}
               href={"https://ankush-chavan.medium.com/"}
+              aria-label="Medium"
             >
               <FontAwesomeIcon icon={faMedium} color={"var(--color-icon-muted)"} />
             </a>
@@ -160,6 +169,7 @@ const Sidebar = () => {
               target={"_blank"}
               rel={"noreferrer"}
               href={"https://twitter.com/TheNameIsAnkush"}
+              aria-label="X (Twitter)"
             >
               <FontAwesomeIcon icon={faTwitter} color={"var(--color-icon-muted)"} />
             </a>
@@ -170,6 +180,7 @@ const Sidebar = () => {
                 target={"_blank"}
                 rel={"noreferrer"}
                 href={"https://instagram.com/ankushchavan_"}
+                aria-label="Instagram"
               >
                 <FontAwesomeIcon icon={faInstagram} color={"var(--color-icon-muted)"} />
               </a>

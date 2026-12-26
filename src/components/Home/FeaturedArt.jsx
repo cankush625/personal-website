@@ -38,7 +38,6 @@ const Print = ({ artwork }) => {
       href={`/art-gallery?art=${slug}`}
       className="featured-art"
       onClick={handleClick}
-      aria-label={`Featured painting: ${artwork.name}, ${artwork.description}. Open in the art gallery`}
     >
       <span className="featured-art-frame">
         <img
@@ -54,9 +53,11 @@ const Print = ({ artwork }) => {
           onLoad={() => setLoaded(true)}
         />
       </span>
-      <span className="featured-art-caption" aria-hidden="true">
+      {/* The visible caption is the link's name, so speech input ("click Horse Painting") matches it */}
+      <span className="featured-art-caption">
         <span className="featured-art-label">From the gallery</span>
         <span className="featured-art-name">{artwork.name}</span>
+        <span className="visually-hidden">, {artwork.description}. Open in the art gallery</span>
       </span>
     </a>
   );
