@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import AnimatedLetters from "../AnimatedLetters";
+import "../../styles/filterChips.scss";
 import "./index.scss";
 import artCategories from "../../data/arts";
 import { faClose, faChevronLeft, faChevronRight, faLink, faCheck } from "@fortawesome/free-solid-svg-icons";
@@ -454,7 +455,9 @@ const ArtGallery = () => {
             {MEDIUMS.map((medium) => (
               <button
                 key={medium}
+                type="button"
                 className={`filter-btn${activeFilter === medium ? " filter-btn--active" : ""}`}
+                aria-pressed={activeFilter === medium}
                 onClick={() => setActiveFilter(medium)}
               >
                 {medium}

@@ -1,38 +1,104 @@
+import "../../styles/filterChips.scss";
 import "./index.scss";
 import AnimatedLetters from "../AnimatedLetters";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import usePopupClose from "../../hooks/usePopupClose";
 import useScrollLock from "../../hooks/useScrollLock";
-import { Accordion, AccordionItem, AccordionTrigger, AccordionContent } from "../ui/accordion";
 import books from "../../data/books";
 import papers from "../../data/papers";
 import blogs from "../../data/blogs";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faArrowUpRightFromSquare, faClose } from "@fortawesome/free-solid-svg-icons";
+import { faArrowUpRightFromSquare, faChevronDown, faClose } from "@fortawesome/free-solid-svg-icons";
 import parse from "html-react-parser";
 import { useLocation, useNavigate } from "react-router-dom";
 import { slugify } from "../../lib/slug";
-import { driveImage } from "../../lib/artImage";
+import ShelfCard, { KINDS } from "./ShelfCard";
+import useMediaQuery from "../../hooks/useMediaQuery";
 
-const SECTIONS = [
-  { key: "books",  label: "Engineering Books",  data: books,  defaultExpanded: true },
-  { key: "papers", label: "Research Papers",     data: papers, defaultExpanded: false },
-  { key: "blogs",  label: "Engineering Blogs",   data: blogs,  defaultExpanded: false },
-];
 const PAPER_SHELF_PATH = "/paper-shelf";
-// Covers keep the size the data files ask Drive for (sz=w900-h900)
-const COVER_SIZE = 900;
+// Every article is on Medium; "Written by me" lists a selection of them
+const MEDIUM_URL = "https://ankush-chavan.medium.com/";
+// Each group shows two full rows of cards until "Show more" is pressed, matching the grid's columns
+// in index.scss (5, 4, 3 or 2), and 4 cards on phones, where they stack one per row. The rest stay on
+// the page, hidden, so search engines still see them.
+const BIG_PREVIEW_COUNT = 10;
+const PREVIEW_COUNT = 8;
+const SMALL_PREVIEW_COUNT = 6;
+const TWO_COLUMN_PREVIEW_COUNT = 4;
+const PHONE_PREVIEW_COUNT = 4;
+const BIG_QUERY = "(min-width: 1800px)";
+const SMALL_QUERY = "(max-width: 1279px)";
+const TWO_COLUMN_QUERY = "(max-width: 899px)";
+const PHONE_QUERY = "(max-width: 600px)";
+
+// "Show N more" / "Show fewer" under a group of cards
+const ShowMoreButton = ({ total, preview, expanded, onToggle }) =>
+  total > preview ? (
+    <button type="button" className="shelf-show-all" aria-expanded={expanded} onClick={onToggle}>
+      {expanded ? "Show fewer" : `Show ${total - preview} more`}
+      <FontAwesomeIcon icon={faChevronDown} className={expanded ? "flipped" : ""} aria-hidden="true" />
+    </button>
+  ) : null;
+
+// Each data file keeps read and written lists; tag every item with its kind
+const withKind = (items, kind) => (items ?? []).map((item) => ({ ...item, kind }));
+const time = (text) => {
+  const value = Date.parse(String(text).replace(/\bSept\b/, "Sep"));
+  return Number.isNaN(value) ? null : value;
+};
+// Newest first; items without a date ("In Progress") come before everything else
+const byDateDesc = (field) => (a, b) => (time(b[field]) ?? Infinity) - (time(a[field]) ?? Infinity);
+
+// Papers lead the row (published research), then books, then articles. Within each kind the order
+// is the one in the data file, so the most important pieces can be placed first by hand.
+const WRITTEN_ORDER = { paper: 0, book: 1, article: 2 };
+const WRITTEN = [
+  ...withKind(papers.written, "paper"),
+  ...withKind(blogs.written, "article"),
+  ...withKind(books.written, "book"),
+].sort((a, b) => WRITTEN_ORDER[a.kind] - WRITTEN_ORDER[b.kind]);
+
+// Books lead the reading list (in progress first, then newest), then papers and articles by date
+const READING_ORDER = { book: 0, paper: 1, article: 1 };
+const READING = [
+  ...withKind(books.read, "book"),
+  ...withKind(papers.read, "paper"),
+  ...withKind(blogs.read, "article"),
+].sort((a, b) => READING_ORDER[a.kind] - READING_ORDER[b.kind] || byDateDesc("readDate")(a, b));
+
+// Filter chips for the reading list; a kind with nothing in it gets no chip
+const FILTERS = [
+  { key: "all", label: "All", count: READING.length },
+  ...Object.entries(KINDS)
+    .map(([key, { label }]) => ({ key, label: `${label}s`, count: READING.filter((item) => item.kind === key).length }))
+    .filter((filter) => filter.count > 0),
+];
 
 // Every item with a summary, keyed by a slug of its name, for ?summary=<slug> links
 const SUMMARIES = Object.fromEntries(
-  SECTIONS.flatMap(({ data }) => Object.values(data).flat())
-    .filter((item) => item.summary)
-    .map((item) => [slugify(item.name), item.summary])
+  [...WRITTEN, ...READING].filter((item) => item.summary).map((item) => [slugify(item.name), item.summary])
 );
 
 const PaperShelf = () => {
   const [letterClass, setLetterClass] = useState("text-animate");
-  const [activeKeys, setActiveKeys] = useState({ books: "read", papers: "read", blogs: "read" });
+  const [filter, setFilter] = useState("all");
+  const [showAllWritten, setShowAllWritten] = useState(false);
+  const [showAllReading, setShowAllReading] = useState(false);
+  const isBig = useMediaQuery(BIG_QUERY);
+  const isSmall = useMediaQuery(SMALL_QUERY);
+  const isTwoColumn = useMediaQuery(TWO_COLUMN_QUERY);
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const preview = isPhone
+    ? PHONE_PREVIEW_COUNT
+    : isTwoColumn
+      ? TWO_COLUMN_PREVIEW_COUNT
+      : isSmall
+        ? SMALL_PREVIEW_COUNT
+        : isBig
+          ? BIG_PREVIEW_COUNT
+          : PREVIEW_COUNT;
+  // The reading list cards the current filter matches; "Show more" counts within these
+  const filteredReading = READING.filter((item) => filter === "all" || item.kind === filter);
   // Slug of the item whose summary is open, or null when the popup is closed
   const [openSlug, setOpenSlug] = useState(null);
   const showPopup = openSlug !== null;
@@ -78,86 +144,6 @@ const PaperShelf = () => {
   usePopupClose(popupRef, showPopup, closeSummaryPopup);
   useScrollLock(showPopup, "paper-shelf");
 
-  const renderItems = (sectionKey, data, activeKey) => {
-    const items = data[activeKey] ?? [];
-    return (
-      <div className="images-container">
-        {items.map((port, idx) => {
-          const viewButton = (
-            <button className="btn">
-              <span className="btn-name">View</span>
-              <FontAwesomeIcon icon={faArrowUpRightFromSquare} color="#ffffff" />
-            </button>
-          );
-
-          return (
-            <div className="image-box" key={idx}>
-              <img src={driveImage(port.image, COVER_SIZE)} className="entity-image" alt={port.name} loading="lazy" />
-              <div className="read-date">
-                <p>{port.readDate ?? port.writtenDate}</p>
-              </div>
-              <div className="content">
-                <p className="title">{port.name}</p>
-                <h4 className="description">{port.description}</h4>
-                <h4 className="authors">Authors: {port.authors}</h4>
-
-                {sectionKey === "books" && (
-                  <div style={{ width: "100%", display: "flex", alignItems: "center", gap: "6px", height: "16px" }}>
-                    <div className="flex-1 h-1.5 rounded-full overflow-hidden" style={{ backgroundColor: port.pagesRead === port.totalPages ? "rgba(5,115,12,0.4)" : "rgba(var(--color-accent-rgb),0.2)" }}>
-                      <div
-                        className="h-full rounded-full transition-all"
-                        style={{
-                          width: `${(port.pagesRead / port.totalPages) * 100}%`,
-                          backgroundColor: port.pagesRead === port.totalPages ? "#05730c" : "var(--color-accent)",
-                        }}
-                      />
-                    </div>
-                    {port.pagesRead === port.totalPages && (
-                      <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <circle cx="8" cy="8" r="7.5" stroke="#05730c" fill="rgba(5,115,12,0.2)" />
-                        <path d="M4.5 8l2.5 2.5 4.5-4.5" stroke="#05730c" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-                      </svg>
-                    )}
-                  </div>
-                )}
-
-                <div className="button-container">
-                  {port.link
-                    ? <a target="_blank" rel="noreferrer" href={port.link}>{viewButton}</a>
-                    : viewButton
-                  }
-                  <button
-                    className={port.summary ? "btn" : "btn-disabled"}
-                    onClick={() => port.summary && setOpenSlug(slugify(port.name))}
-                  >
-                    Summary
-                  </button>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
-    );
-  };
-
-  const renderReadWrittenToggle = (sectionKey) => (
-    <div className="action-section">
-      <ul>
-        {["read", "written"].map((tab) => (
-          <li key={tab}>
-            <button
-              className={`action-button ${activeKeys[sectionKey] === tab ? "active-action-button" : ""}`}
-              onClick={() => setActiveKeys((prev) => ({ ...prev, [sectionKey]: tab }))}
-            >
-              {tab.charAt(0).toUpperCase() + tab.slice(1)}
-            </button>
-          </li>
-        ))}
-      </ul>
-    </div>
-  );
-
   return (
     <>
       {showPopup && <div className="popup-backdrop" onClick={closeSummaryPopup} />}
@@ -181,24 +167,76 @@ const PaperShelf = () => {
               idx={15}
             />
           </h1>
-          <Accordion
-            defaultValue={SECTIONS.filter(s => s.defaultExpanded).map(s => s.key)}
-            className="content-zone"
-          >
-            {SECTIONS.map(({ key, label, data }) => (
-              <AccordionItem key={key} value={key} className="content-sections">
-                <AccordionTrigger className={`${key}-header`}>
-                  <h3>{label}</h3>
-                </AccordionTrigger>
-                <AccordionContent className="content-details">
-                  <div>
-                    {renderReadWrittenToggle(key)}
-                    {renderItems(key, data, activeKeys[key])}
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            ))}
-          </Accordion>
+          <p className="paper-shelf-intro">
+            Articles and papers I've written, and the books, papers and engineering blogs I'm reading.
+          </p>
+
+          {WRITTEN.length > 0 && (
+            <section className="shelf-group" aria-labelledby="shelf-written-title">
+              <h2 className="shelf-group-title" id="shelf-written-title">
+                Written by me
+              </h2>
+              <div className="shelf-grid">
+                {WRITTEN.map((item, idx) => (
+                  <ShelfCard
+                    key={slugify(item.name)}
+                    item={item}
+                    hidden={!showAllWritten && idx >= preview}
+                    onSummary={() => setOpenSlug(slugify(item.name))}
+                  />
+                ))}
+              </div>
+              <ShowMoreButton
+                total={WRITTEN.length}
+                preview={preview}
+                expanded={showAllWritten}
+                onToggle={() => setShowAllWritten((shown) => !shown)}
+              />
+              {/* Only a selection is listed here; the rest of the articles are on Medium */}
+              <a className="shelf-more-link" href={MEDIUM_URL} target="_blank" rel="noreferrer">
+                All my articles on Medium
+                <FontAwesomeIcon icon={faArrowUpRightFromSquare} aria-hidden="true" />
+              </a>
+            </section>
+          )}
+
+          <section className="shelf-group" aria-labelledby="shelf-reading-title">
+            <h2 className="shelf-group-title" id="shelf-reading-title">
+              Reading list
+            </h2>
+            <div className="filter-bar" role="group" aria-label="Filter the reading list">
+              {FILTERS.map(({ key, label }) => (
+                <button
+                  key={key}
+                  type="button"
+                  className={`filter-btn${filter === key ? " filter-btn--active" : ""}`}
+                  aria-pressed={filter === key}
+                  onClick={() => setFilter(key)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+            <div className="shelf-grid">
+              {READING.map((item) => {
+                const position = filteredReading.indexOf(item);
+                return (
+                  <ShelfCard
+                    key={slugify(item.name)}
+                    item={item}
+                    hidden={position === -1 || (!showAllReading && position >= preview)}
+                    onSummary={() => setOpenSlug(slugify(item.name))}
+                  />
+                );
+              })}
+            </div>
+            <ShowMoreButton
+              total={filteredReading.length}
+              preview={preview}
+              expanded={showAllReading}
+              onToggle={() => setShowAllReading((shown) => !shown)}
+            />
+          </section>
         </div>
       </div>
     </>
