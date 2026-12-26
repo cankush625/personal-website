@@ -11,6 +11,17 @@ const googleImage = (url, options) => {
   return id ? `https://lh3.googleusercontent.com/d/${id}=${options}` : url;
 };
 
+// Any Drive thumbnail link (Paper Shelf covers) served from Google's image server in its own format.
+// Loading drive.google.com/thumbnail directly sets a third-party cookie; other URLs are left as they are.
+export const driveImage = (url, size) => {
+  try {
+    if (new URL(url).hostname !== "drive.google.com") return url;
+  } catch {
+    return url;
+  }
+  return googleImage(url, `w${size}-h${size}`);
+};
+
 // -rj asks for JPEG: two paintings are PNGs on Drive, which otherwise come back as PNG at every size
 // (one is 8MB in the popup instead of 370KB as JPEG). JPEG originals are unaffected.
 export const sizedArtImage = (url, size) => googleImage(url, `w${size}-h${size}-rj`);

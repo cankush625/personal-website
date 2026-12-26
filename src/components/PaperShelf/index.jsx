@@ -13,6 +13,7 @@ import { faArrowUpRightFromSquare, faClose } from "@fortawesome/free-solid-svg-i
 import parse from "html-react-parser";
 import { useLocation, useNavigate } from "react-router-dom";
 import { slugify } from "../../lib/slug";
+import { driveImage } from "../../lib/artImage";
 
 const SECTIONS = [
   { key: "books",  label: "Engineering Books",  data: books,  defaultExpanded: true },
@@ -20,6 +21,8 @@ const SECTIONS = [
   { key: "blogs",  label: "Engineering Blogs",   data: blogs,  defaultExpanded: false },
 ];
 const PAPER_SHELF_PATH = "/paper-shelf";
+// Covers keep the size the data files ask Drive for (sz=w900-h900)
+const COVER_SIZE = 900;
 
 // Every item with a summary, keyed by a slug of its name, for ?summary=<slug> links
 const SUMMARIES = Object.fromEntries(
@@ -90,7 +93,7 @@ const PaperShelf = () => {
 
           return (
             <div className="image-box" key={idx}>
-              <img src={port.image} className="entity-image" alt={port.name} loading="lazy" />
+              <img src={driveImage(port.image, COVER_SIZE)} className="entity-image" alt={port.name} loading="lazy" />
               <div className="read-date">
                 <p>{port.readDate ?? port.writtenDate}</p>
               </div>
@@ -192,10 +195,7 @@ const PaperShelf = () => {
           >
             {SECTIONS.map(({ key, label, data }) => (
               <AccordionItem key={key} value={key} className="content-sections">
-                <AccordionTrigger
-                  aria-controls={`${key}-content`}
-                  className={`${key}-header`}
-                >
+                <AccordionTrigger className={`${key}-header`}>
                   <h3>{label}</h3>
                 </AccordionTrigger>
                 <AccordionContent className="content-details">
