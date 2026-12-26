@@ -26,19 +26,55 @@
     <meta name="twitter:description" content="Books, research papers, and tech blogs curated by Ankush Chavan — covering distributed systems, backend engineering, and software architecture." />
     <meta name="twitter:image" content="https://ankushchavan.com/logo512.png" />
 
-    <!-- JSON-LD: Person -->
+    <!-- JSON-LD: who the site is about, for search engines. The project and artwork share pages
+         (vite-plugins/staticPages.js) point back to the same Person by its @id. -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "Person",
-      "name": "Ankush Chavan",
-      "url": "https://ankushchavan.com",
-      "image": "https://ankushchavan.com/logo512.png",
-      "jobTitle": "Software Engineer",
-      "description": "Software engineer passionate about backend development, distributed systems, and blending art with technology.",
-      "sameAs": [
-        "https://github.com/cankush625",
-        "https://www.linkedin.com/in/ankushchavan/"
+      "@graph": [
+        {
+          "@type": "Person",
+          "@id": "https://ankushchavan.com/#person",
+          "name": "Ankush Chavan",
+          "url": "https://ankushchavan.com/",
+          "image": "https://ankushchavan.com/logo512.png",
+          "jobTitle": "Senior Software Engineer",
+          "description": "Software engineer passionate about backend development, distributed systems, and blending art with technology.",
+          "worksFor": {
+            "@type": "Organization",
+            "name": "MaxIQ"
+          },
+          "alumniOf": {
+            "@type": "CollegeOrUniversity",
+            "name": "G. H. Raisoni College of Engineering and Management, Pune"
+          },
+          "knowsAbout": [
+            "Backend development",
+            "Distributed systems",
+            "Cloud computing",
+            "DevOps",
+            "Machine learning",
+            "Python",
+            "Rust",
+            "Go",
+            "Painting"
+          ],
+          "sameAs": [
+            "https://github.com/cankush625",
+            "https://www.linkedin.com/in/ankushchavan/",
+            "https://ankush-chavan.medium.com/",
+            "https://twitter.com/TheNameIsAnkush",
+            "https://instagram.com/ankushchavan_"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://ankushchavan.com/#website",
+          "url": "https://ankushchavan.com/",
+          "name": "Ankush Chavan",
+          "inLanguage": "en",
+          "author": { "@id": "https://ankushchavan.com/#person" }
+        }
       ]
     }
     </script>
