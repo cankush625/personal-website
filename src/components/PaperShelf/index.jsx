@@ -13,19 +13,24 @@ import parse from "html-react-parser";
 import { useLocation, useNavigate } from "react-router-dom";
 import { slugify } from "../../lib/slug";
 import ShelfCard, { KINDS } from "./ShelfCard";
+import useMediaQuery from "../../hooks/useMediaQuery";
 
 const PAPER_SHELF_PATH = "/paper-shelf";
 // Every article is on Medium; "Written by me" lists a selection of them
 const MEDIUM_URL = "https://ankush-chavan.medium.com/";
-// Each group shows this many cards (two rows of four on a laptop) until "Show more" is pressed;
-// the rest stay on the page, hidden, so search engines still see them
+// Each group shows this many cards until "Show more" is pressed: two rows of four on a laptop, and
+// fewer on phones, where cards are stacked one per row. The rest stay on the page, hidden, so
+// search engines still see them.
 const PREVIEW_COUNT = 8;
+const PHONE_PREVIEW_COUNT = 7;
+// Matches the phone layout in index.scss (one card per row)
+const PHONE_QUERY = "(max-width: 600px)";
 
 // "Show N more" / "Show fewer" under a group of cards
-const ShowMoreButton = ({ total, expanded, onToggle }) =>
-  total > PREVIEW_COUNT ? (
+const ShowMoreButton = ({ total, preview, expanded, onToggle }) =>
+  total > preview ? (
     <button type="button" className="shelf-show-all" aria-expanded={expanded} onClick={onToggle}>
-      {expanded ? "Show fewer" : `Show ${total - PREVIEW_COUNT} more`}
+      {expanded ? "Show fewer" : `Show ${total - preview} more`}
       <FontAwesomeIcon icon={faChevronDown} className={expanded ? "flipped" : ""} aria-hidden="true" />
     </button>
   ) : null;
@@ -73,6 +78,7 @@ const PaperShelf = () => {
   const [filter, setFilter] = useState("all");
   const [showAllWritten, setShowAllWritten] = useState(false);
   const [showAllReading, setShowAllReading] = useState(false);
+  const preview = useMediaQuery(PHONE_QUERY) ? PHONE_PREVIEW_COUNT : PREVIEW_COUNT;
   // The reading list cards the current filter matches; "Show more" counts within these
   const filteredReading = READING.filter((item) => filter === "all" || item.kind === filter);
   // Slug of the item whose summary is open, or null when the popup is closed
@@ -157,13 +163,14 @@ const PaperShelf = () => {
                   <ShelfCard
                     key={slugify(item.name)}
                     item={item}
-                    hidden={!showAllWritten && idx >= PREVIEW_COUNT}
+                    hidden={!showAllWritten && idx >= preview}
                     onSummary={() => setOpenSlug(slugify(item.name))}
                   />
                 ))}
               </div>
               <ShowMoreButton
                 total={WRITTEN.length}
+                preview={preview}
                 expanded={showAllWritten}
                 onToggle={() => setShowAllWritten((shown) => !shown)}
               />
@@ -199,7 +206,7 @@ const PaperShelf = () => {
                   <ShelfCard
                     key={slugify(item.name)}
                     item={item}
-                    hidden={position === -1 || (!showAllReading && position >= PREVIEW_COUNT)}
+                    hidden={position === -1 || (!showAllReading && position >= preview)}
                     onSummary={() => setOpenSlug(slugify(item.name))}
                   />
                 );
@@ -207,6 +214,7 @@ const PaperShelf = () => {
             </div>
             <ShowMoreButton
               total={filteredReading.length}
+              preview={preview}
               expanded={showAllReading}
               onToggle={() => setShowAllReading((shown) => !shown)}
             />
