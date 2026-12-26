@@ -37,11 +37,13 @@ const WRITTEN = [
   ...withKind(books.written, "book"),
 ].sort((a, b) => WRITTEN_ORDER[a.kind] - WRITTEN_ORDER[b.kind] || byDateDesc("writtenDate")(a, b));
 
+// Books lead the reading list (in progress first, then newest), then papers and articles by date
+const READING_ORDER = { book: 0, paper: 1, article: 1 };
 const READING = [
   ...withKind(books.read, "book"),
   ...withKind(papers.read, "paper"),
   ...withKind(blogs.read, "article"),
-].sort(byDateDesc("readDate"));
+].sort((a, b) => READING_ORDER[a.kind] - READING_ORDER[b.kind] || byDateDesc("readDate")(a, b));
 
 // Filter chips for the reading list; a kind with nothing in it gets no chip
 const FILTERS = [
