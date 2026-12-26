@@ -4,7 +4,6 @@ import "./index.scss";
 import { useEffect, useState } from "react";
 import AnimatedLetters from "../AnimatedLetters";
 import Logo from "./Logo";
-import { Helmet } from "react-helmet-async";
 import NowBuilding from "./NowBuilding";
 import FeaturedArt from "./FeaturedArt";
 
@@ -44,13 +43,6 @@ const Home = () => {
 
   return (
     <>
-    <Helmet>
-      <title>Ankush Chavan | Software Engineer | Backend Developer</title>
-      <meta name="description" content="I'm Ankush Chavan, a software engineer passionate about backend development, distributed systems, and blending art with technology." />
-      <meta property="og:title" content="Ankush Chavan | Software Engineer | Backend Developer" />
-      <meta property="og:description" content="I'm Ankush Chavan, a software engineer passionate about backend development, distributed systems, and blending art with technology." />
-      <meta property="og:url" content="https://ankushchavan.com/" />
-    </Helmet>
     <div className={"container home-page"}>
       <div className={"text-zone"}>
         <h1>
