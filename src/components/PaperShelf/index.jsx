@@ -18,12 +18,15 @@ import useMediaQuery from "../../hooks/useMediaQuery";
 const PAPER_SHELF_PATH = "/paper-shelf";
 // Every article is on Medium; "Written by me" lists a selection of them
 const MEDIUM_URL = "https://ankush-chavan.medium.com/";
-// Each group shows this many cards until "Show more" is pressed: two rows of four on a laptop, and
-// fewer on phones, where cards are stacked one per row. The rest stay on the page, hidden, so
-// search engines still see them.
+// Each group shows two full rows of cards until "Show more" is pressed, matching the grid's columns
+// in index.scss (4, 3 or 2), and 4 cards on phones, where they stack one per row. The rest stay on
+// the page, hidden, so search engines still see them.
 const PREVIEW_COUNT = 8;
+const SMALL_PREVIEW_COUNT = 6;
+const TWO_COLUMN_PREVIEW_COUNT = 4;
 const PHONE_PREVIEW_COUNT = 4;
-// Matches the phone layout in index.scss (one card per row)
+const SMALL_QUERY = "(max-width: 1279px)";
+const TWO_COLUMN_QUERY = "(max-width: 899px)";
 const PHONE_QUERY = "(max-width: 600px)";
 
 // "Show N more" / "Show fewer" under a group of cards
@@ -78,7 +81,16 @@ const PaperShelf = () => {
   const [filter, setFilter] = useState("all");
   const [showAllWritten, setShowAllWritten] = useState(false);
   const [showAllReading, setShowAllReading] = useState(false);
-  const preview = useMediaQuery(PHONE_QUERY) ? PHONE_PREVIEW_COUNT : PREVIEW_COUNT;
+  const isSmall = useMediaQuery(SMALL_QUERY);
+  const isTwoColumn = useMediaQuery(TWO_COLUMN_QUERY);
+  const isPhone = useMediaQuery(PHONE_QUERY);
+  const preview = isPhone
+    ? PHONE_PREVIEW_COUNT
+    : isTwoColumn
+      ? TWO_COLUMN_PREVIEW_COUNT
+      : isSmall
+        ? SMALL_PREVIEW_COUNT
+        : PREVIEW_COUNT;
   // The reading list cards the current filter matches; "Show more" counts within these
   const filteredReading = READING.filter((item) => filter === "all" || item.kind === filter);
   // Slug of the item whose summary is open, or null when the popup is closed
