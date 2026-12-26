@@ -53,9 +53,23 @@ const sectionPage = (indexHtml, site, slug, { title, description }) => {
   return html;
 };
 
+// The Person described in index.html's JSON-LD: the same @id, with the name and URL repeated, since
+// search engines don't reliably follow an @id to another page
+const personRef = (site) => ({ "@type": "Person", "@id": `${site}/#person`, name: "Ankush Chavan", url: `${site}/` });
+
+// JSON-LD inside <script>: escaping "<" keeps a "</script>" in the data from closing the tag
+const jsonLdScript = (data) =>
+  `<script type="application/ld+json">${JSON.stringify({ "@context": "https://schema.org", ...data }).replace(/</g, "\\u003c")}</script>`;
+
+// "July 10, 2022" or "Sept 22, 2023" -> "2022-07-10"; undefined when the date can't be read
+const isoDate = (text) => {
+  const date = new Date(`${String(text).replace(/\bSept\b/, "Sep")} UTC`);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString().slice(0, 10);
+};
+
 // A share page: bots read the tags and don't run JS; people are sent straight on to the target.
 // largeImage picks the big preview card (paintings) over the small one (the square site logo).
-const sharePage = ({ url, target, title, ogTitle, description, image, imageAlt, largeImage }) => {
+const sharePage = ({ url, target, title, ogTitle, description, image, imageAlt, largeImage, jsonLd }) => {
   const e = escapeHtml;
   return `<!doctype html>
 <html lang="en">
@@ -76,6 +90,7 @@ const sharePage = ({ url, target, title, ogTitle, description, image, imageAlt, 
     <meta name="twitter:title" content="${e(ogTitle)}" />
     <meta name="twitter:description" content="${e(description)}" />
     <meta name="twitter:image" content="${e(image)}" />
+    ${jsonLdScript(jsonLd)}
     <script>window.location.replace(${JSON.stringify(target)});</script>
   </head>
   <body>
@@ -87,24 +102,39 @@ const sharePage = ({ url, target, title, ogTitle, description, image, imageAlt, 
 
 const artPage = (site, artwork) => {
   const slug = artSlug(artwork);
+  const url = `${site}/art/${slug}`;
+  const image = sizedArtImage(artwork.image, PREVIEW_IMAGE_SIZE);
   return sharePage({
-    url: `${site}/art/${slug}`,
+    url,
     target: `/art-gallery?art=${slug}`,
     title: `${artwork.name} | Ankush Chavan`,
     ogTitle: artwork.name,
     description: `${artwork.description} by Ankush Chavan · ${artwork.creationDate}`,
-    image: sizedArtImage(artwork.image, PREVIEW_IMAGE_SIZE),
+    image,
     imageAlt: artwork.name,
     largeImage: true,
+    jsonLd: {
+      "@type": "VisualArtwork",
+      "@id": url,
+      url,
+      name: artwork.name,
+      image,
+      // description is e.g. "Acrylic Painting", "Color Pencil Painting" or "Graphite Pencil Sketch"
+      artform: /sketch/i.test(artwork.description) ? "Drawing" : "Painting",
+      artMedium: artwork.description.replace(/\s*Painting$/, "") || artwork.description,
+      dateCreated: isoDate(artwork.creationDate),
+      creator: personRef(site),
+    },
   });
 };
 
 const STATUS_LABEL = { building: "Building", live: "Live", paused: "Paused", archived: "Archived" };
 
 // The preview uses the project's logo when it has one, otherwise the site's default image
-const projectPage = (site, project, defaultImage) =>
-  sharePage({
-    url: `${site}/project/${project.slug}`,
+const projectPage = (site, project, defaultImage) => {
+  const url = `${site}/project/${project.slug}`;
+  return sharePage({
+    url,
     target: `/projects?project=${project.slug}`,
     title: `${project.name} | Ankush Chavan`,
     ogTitle: project.name,
@@ -112,7 +142,21 @@ const projectPage = (site, project, defaultImage) =>
     image: project.logo ? `${site}${project.logo}` : defaultImage,
     imageAlt: project.name,
     largeImage: false,
+    jsonLd: {
+      "@type": "SoftwareSourceCode",
+      "@id": url,
+      url,
+      name: project.name,
+      description: project.tagline,
+      codeRepository: project.links?.github,
+      keywords: project.stack.join(", "),
+      // startedAt is "YYYY-MM"
+      dateCreated: project.startedAt,
+      image: project.logo ? `${site}${project.logo}` : undefined,
+      author: personRef(site),
+    },
   });
+};
 
 // Writes static HTML into the build output so link-preview bots (Slack, WhatsApp, LinkedIn, X) and
 // crawlers get real pages instead of the 404.html SPA redirect. GitHub Pages serves foo.html at /foo.
