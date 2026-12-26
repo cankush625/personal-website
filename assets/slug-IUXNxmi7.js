@@ -1,1 +1,0 @@
-var e=e=>e.toLowerCase().normalize(`NFKD`).replace(/[^a-z0-9]+/g,`-`).replace(/^-+|-+$/g,``),t=t=>e(t.name);export{e as n,t};
