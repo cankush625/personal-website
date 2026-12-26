@@ -26,11 +26,13 @@ const time = (text) => {
 // Newest first; items without a date ("In Progress") come before everything else
 const byDateDesc = (field) => (a, b) => (time(b[field]) ?? Infinity) - (time(a[field]) ?? Infinity);
 
+// Papers lead the row (published research), then books and articles; newest first within each kind
+const WRITTEN_ORDER = { paper: 0, book: 1, article: 2 };
 const WRITTEN = [
   ...withKind(papers.written, "paper"),
   ...withKind(blogs.written, "article"),
   ...withKind(books.written, "book"),
-].sort(byDateDesc("writtenDate"));
+].sort((a, b) => WRITTEN_ORDER[a.kind] - WRITTEN_ORDER[b.kind] || byDateDesc("writtenDate")(a, b));
 
 const READING = [
   ...withKind(books.read, "book"),
