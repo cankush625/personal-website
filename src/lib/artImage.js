@@ -22,6 +22,24 @@ export const driveImage = (url, size) => {
   return googleImage(url, `w${size}-h${size}`);
 };
 
+// A blurred copy of a cover, made by the image server instead of a CSS blur filter (re-blurring
+// a large image under the frosted date pill made the pill flicker). Drive images use Google's
+// softening option; Medium has none, so a tiny copy is used, which looks soft once stretched.
+// Other URLs are returned as they are.
+const BLURRED_SIZE = 200;
+const TINY_SIZE = 8;
+export const blurredImage = (url) => {
+  if (/^https:\/\/miro\.medium\.com\/v2\/resize:fit:\d+\//.test(url)) {
+    return url.replace(/resize:fit:\d+/, `resize:fit:${TINY_SIZE}`);
+  }
+  try {
+    if (new URL(url).hostname !== "drive.google.com") return url;
+  } catch {
+    return url;
+  }
+  return googleImage(url, `w${BLURRED_SIZE}-h${BLURRED_SIZE}-fSoften=1,100,0`);
+};
+
 // -rj asks for JPEG: two paintings are PNGs on Drive, which otherwise come back as PNG at every size
 // (one is 8MB in the popup instead of 370KB as JPEG). JPEG originals are unaffected.
 export const sizedArtImage = (url, size) => googleImage(url, `w${size}-h${size}-rj`);
