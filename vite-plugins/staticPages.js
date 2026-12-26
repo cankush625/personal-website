@@ -4,16 +4,8 @@ import artCategories from "../src/data/arts.js";
 import projects from "../src/data/projects.js";
 import { artSlug } from "../src/lib/slug.js";
 import { sizedArtImage } from "../src/lib/artImage.js";
+import sectionMeta, { sectionUrl } from "../src/data/sectionMeta.js";
 
-// Each section's title and description are read from its component's <Helmet> so they never drift
-const SECTIONS = [
-  { slug: "projects", component: "Projects" },
-  { slug: "skills", component: "Skills" },
-  { slug: "career", component: "Career" },
-  { slug: "paper-shelf", component: "PaperShelf" },
-  { slug: "art-gallery", component: "ArtGallery" },
-  { slug: "contact", component: "Contact" },
-];
 
 // Link previews need a large image that Slack, WhatsApp, etc. can fetch directly, without a redirect
 const PREVIEW_IMAGE_SIZE = 1600;
@@ -32,18 +24,20 @@ const setMeta = (html, attr, key, value) => {
   return html.replace(pattern, `$1${escapeHtml(value)}$2`);
 };
 
-const readHelmet = (root, component) => {
-  const source = fs.readFileSync(path.join(root, "src/components", component, "index.jsx"), "utf8");
-  const title = source.match(/<title>([^<]+)<\/title>/)?.[1];
-  const description = source.match(/<meta\s+name="description"\s+content="([^"]+)"/)?.[1];
-  if (!title || !description) throw new Error(`[static-pages] Helmet title/description not found in ${component}`);
-  return { title, description };
+// Same for <link rel="canonical">
+const setCanonical = (html, url) => {
+  const pattern = /(<link\s+rel="canonical"\s+href=")[^"]*(")/;
+  if (!pattern.test(html)) throw new Error('[static-pages] <link rel="canonical"> not found in index.html');
+  return html.replace(pattern, `$1${escapeHtml(url)}$2`);
 };
 
-const sectionPage = (indexHtml, site, slug, { title, description }) => {
-  const url = `${site}/${slug}`;
+// index.html with a section's title, description, canonical and link-preview tags (src/data/sectionMeta.js)
+const sectionPage = (indexHtml, sectionPath) => {
+  const { title, description } = sectionMeta[sectionPath];
+  const url = sectionUrl(sectionPath);
   let html = indexHtml.replace(/<title>[\s\S]*?<\/title>/, `<title>${escapeHtml(title)}</title>`);
   html = setMeta(html, "name", "description", description);
+  html = setCanonical(html, url);
   html = setMeta(html, "property", "og:url", url);
   html = setMeta(html, "property", "og:title", title);
   html = setMeta(html, "property", "og:description", description);
@@ -175,9 +169,11 @@ export default function staticPages() {
       const site = `https://${fs.readFileSync(path.join(root, "public/CNAME"), "utf8").trim()}`;
       const indexHtml = fs.readFileSync(path.join(outDir, "index.html"), "utf8");
 
-      for (const section of SECTIONS) {
-        const html = sectionPage(indexHtml, site, section.slug, readHelmet(root, section.component));
-        fs.writeFileSync(path.join(outDir, `${section.slug}.html`), html);
+      // "/" rewrites index.html itself; every other section gets <slug>.html, which GitHub Pages serves at /<slug>
+      const sectionPaths = Object.keys(sectionMeta);
+      for (const sectionPath of sectionPaths) {
+        const file = sectionPath === "/" ? "index.html" : `${sectionPath.slice(1)}.html`;
+        fs.writeFileSync(path.join(outDir, file), sectionPage(indexHtml, sectionPath));
       }
 
       const artDir = path.join(outDir, "art");
@@ -198,7 +194,7 @@ export default function staticPages() {
       }
 
       console.log(
-        `[static-pages] wrote ${SECTIONS.length} section pages, ${visibleArt.length} artwork and ${visibleProjects.length} project share pages`
+        `[static-pages] wrote ${sectionPaths.length} section pages, ${visibleArt.length} artwork and ${visibleProjects.length} project share pages`
       );
     },
   };

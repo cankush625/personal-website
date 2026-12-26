@@ -3,6 +3,7 @@ import Sidebar from "../Sidebar";
 import { useLocation, useNavigate } from "react-router-dom";
 import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import Home from "../Home";
+import SectionMeta from "../SectionMeta";
 
 // Sections below the hero load as separate chunks, fetched straight after the first paint
 const Projects = lazy(() => import("../Projects"));
@@ -130,6 +131,7 @@ const Layout = () => {
 
   return (
     <div className={"App"}>
+      <SectionMeta />
       <Sidebar />
       <main className={"page"}>
         <section id="home" className="scroll-section">

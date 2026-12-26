@@ -2,7 +2,6 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import AnimatedLetters from "../AnimatedLetters";
 import "./index.scss";
-import { Helmet } from "react-helmet-async";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCheck, faLink } from "@fortawesome/free-solid-svg-icons";
 import { useLocation, useNavigate } from "react-router-dom";
@@ -91,13 +90,6 @@ const Projects = () => {
 
   return (
     <>
-      <Helmet>
-        <title>Projects | Ankush Chavan</title>
-        <meta name="description" content="Personal projects and products Ankush Chavan is building — from systems experiments like load balancers and caches to apps." />
-        <meta property="og:title" content="Projects | Ankush Chavan" />
-        <meta property="og:description" content="Personal projects and products Ankush Chavan is building — from systems experiments like load balancers and caches to apps." />
-        <meta property="og:url" content="https://ankushchavan.com/projects" />
-      </Helmet>
       <div className="container projects-page">
         <h1 className="page-title">
           <AnimatedLetters letterClass={letterClass} strArray={"Projects".split("")} idx={15} />
