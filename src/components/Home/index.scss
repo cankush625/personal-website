@@ -300,11 +300,21 @@
   }
 }
 
-/* Featured painting: a small tilted print in the empty space at the lower left of the logo */
-.featured-art {
+/* Featured paintings: two small tilted prints in the empty space at the lower left of the logo */
+.featured-art-stack {
   position: absolute;
-  left: -30px;
+  left: -40px;
   top: 320px;
+  z-index: 2;
+  width: 270px;
+  height: 290px;
+}
+
+.featured-art {
+  --tilt: -7deg;
+  position: absolute;
+  left: 0;
+  top: 0;
   z-index: 2;
   display: block;
   width: 150px;
@@ -314,13 +324,23 @@
   border: 1px solid var(--color-border);
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.45);
   text-decoration: none;
-  transform: rotate(-7deg);
+  transform: rotate(var(--tilt));
   animation: featuredArtIn 0.9s 1.3s ease-out backwards;
   transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
 
+  /* The second print leans the other way, tucked behind and to the right of the first */
+  &:nth-child(2) {
+    --tilt: 6deg;
+    left: 112px;
+    top: 26px;
+    z-index: 1;
+    animation-delay: 1.5s;
+  }
+
   &:hover,
   &:focus-visible {
-    transform: rotate(-2deg) translateY(-6px) scale(1.04);
+    z-index: 3;
+    transform: rotate(calc(var(--tilt) / 3)) translateY(-6px) scale(1.04);
     border-color: rgba(var(--color-accent-rgb), 0.6);
     box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
   }
@@ -390,11 +410,11 @@
 @keyframes featuredArtIn {
   0% {
     opacity: 0;
-    transform: rotate(-14deg) translateY(24px);
+    transform: rotate(calc(var(--tilt) * 2)) translateY(24px);
   }
   100% {
     opacity: 1;
-    transform: rotate(-7deg);
+    transform: rotate(var(--tilt));
   }
 }
 
@@ -407,7 +427,7 @@
 
 /* Short laptop screens: the hero ends before the print would, so leave it out */
 @media screen and (min-width: 1201px) and (max-height: 660px) {
-  .featured-art {
+  .featured-art-stack {
     display: none;
   }
 }
@@ -418,7 +438,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 40px;
+    gap: 28px;
     width: auto;
     height: auto;
     margin-top: 36px;
@@ -431,12 +451,23 @@
     }
   }
 
-  .featured-art {
+  .featured-art-stack {
     position: relative;
     left: auto;
     top: auto;
-    width: 116px;
+    flex-shrink: 0;
+    width: 196px;
+    height: 200px;
+  }
+
+  .featured-art {
+    width: 104px;
     padding: 6px 6px 8px;
+
+    &:nth-child(2) {
+      left: 78px;
+      top: 18px;
+    }
   }
 
   .featured-art-name {

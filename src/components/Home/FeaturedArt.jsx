@@ -4,19 +4,28 @@ import { artSlug } from "../../lib/slug";
 import { artHeroImage, artPlaceholderImage } from "../../lib/artImage";
 import { openArt } from "../ArtGallery/openArt";
 
+// How many prints the hero shows: the pinned ones first, the rest picked at random
+const PRINT_COUNT = 2;
+
 const visibleArt = artCategories.filter((a) => !a.hidden);
-// Paintings marked featured: true in arts.js, or every visible painting when none are marked
-const featuredPool = visibleArt.some((a) => a.featured) ? visibleArt.filter((a) => a.featured) : visibleArt;
+// Paintings marked heroPinned: true in arts.js always appear
+const pinned = visibleArt.filter((a) => a.heroPinned).slice(0, PRINT_COUNT);
+const rest = visibleArt.filter((a) => !a.heroPinned);
+// Paintings marked featured: true in arts.js, or every other visible painting when none are marked
+const randomPool = rest.some((a) => a.featured) ? rest.filter((a) => a.featured) : rest;
 
-const pickArtwork = () => featuredPool[Math.floor(Math.random() * featuredPool.length)];
+const pickArtworks = () => {
+  const pool = [...randomPool];
+  const picks = [];
+  while (picks.length < PRINT_COUNT - pinned.length && pool.length > 0) {
+    picks.push(pool.splice(Math.floor(Math.random() * pool.length), 1)[0]);
+  }
+  // The random painting goes in front, the pinned one behind it
+  return [...picks, ...pinned];
+};
 
-// A small framed print beside the hero logo; a different painting on each visit
-const FeaturedArt = () => {
-  const [artwork] = useState(pickArtwork);
+const Print = ({ artwork }) => {
   const [loaded, setLoaded] = useState(false);
-
-  if (!artwork) return null;
-
   const slug = artSlug(artwork);
 
   const handleClick = (e) => {
@@ -50,6 +59,21 @@ const FeaturedArt = () => {
         <span className="featured-art-name">{artwork.name}</span>
       </span>
     </a>
+  );
+};
+
+// Small framed prints beside the hero logo; the random one changes on each visit
+const FeaturedArt = () => {
+  const [artworks] = useState(pickArtworks);
+
+  if (artworks.length === 0) return null;
+
+  return (
+    <div className="featured-art-stack">
+      {artworks.map((artwork) => (
+        <Print key={artSlug(artwork)} artwork={artwork} />
+      ))}
+    </div>
   );
 };
 
