@@ -21,128 +21,95 @@
     margin-top: 100px;
   }
 
-  .content-zone {
+  .paper-shelf-intro {
+    text-align: left;
+    color: var(--color-text-muted);
+    font-size: 1.3rem;
+    font-weight: 400;
+    font-family: sans-serif;
+    margin: -16px 0 40px;
+  }
+}
+
+/* "Written by me" and "Reading list" */
+.paper-shelf-page .shelf-group {
+  margin-bottom: 48px;
+  text-align: left;
+
+  .action-section ul {
     margin-bottom: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-  }
-
-  .content-sections {
-    background-color: var(--color-bg-surface);
-    transition: background-color 0.2s;
-    // Remove the bottom border ShadCN AccordionItem adds between sections
-    border: none;
-
-    h3 {
-      color: var(--color-text-secondary);
-      margin: 0;
-      font-size: 14px;
-      font-weight: 600;
-    }
-
-    // Target ShadCN accordion trigger icon (replaces MUI ExpandMoreIcon)
-    [data-slot="accordion-trigger-icon"] {
-      color: var(--color-text-muted);
-    }
-
-    // ShadCN trigger is a <button> — reset browser default button appearance
-    // and disable the hover:underline that ShadCN applies by default
-    [data-slot="accordion-trigger"] {
-      appearance: none;
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      width: 100%;
-      padding: 13px 16px;
-      cursor: pointer;
-      text-decoration: none;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      &:hover {
-        text-decoration: none;
-      }
-    }
-
-    &:hover {
-      background-color: var(--color-bg-surface-hover);
-
-      h3 {
-        color: var(--color-text-primary);
-      }
-
-      [data-slot="accordion-trigger-icon"] {
-        color: var(--color-text-primary);
-      }
-    }
-  }
-
-  .content-details {
-    background-color: var(--color-bg);
-    padding: 16px 24px 24px;
   }
 }
 
-.paper-shelf-page .images-container {
+.paper-shelf-page .shelf-group-title {
   display: flex;
-  gap: 20px;
-  flex-wrap: wrap;
-  padding: 16px 0;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  color: var(--color-text-primary);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 2.2rem;
+  font-weight: 700;
 }
 
-.paper-shelf-page .image-box {
-  position: relative;
-  flex: 1 1 20%;
-  height: 300px;
+.shelf-group-count,
+.action-count {
+  white-space: nowrap;
+  font-size: 0.6em;
+  font-weight: 600;
+  color: var(--color-text-subtle);
+}
+
+.active-action-button .action-count {
+  color: inherit;
+  opacity: 0.7;
+}
+
+.shelf-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 20px;
+}
+
+.shelf-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
   overflow: hidden;
   border-radius: 12px;
-  max-width: calc(33.3% - 10px);
-  background: linear-gradient(180deg, var(--color-bg-surface), #000);
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-surface);
   transition: transform 0.3s cubic-bezier(0.645, 0.045, 0.355, 1),
-    box-shadow 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
+    box-shadow 0.3s cubic-bezier(0.645, 0.045, 0.355, 1),
+    border-color 0.3s ease;
 
-  .entity-image {
+  &[hidden] {
+    display: none;
+  }
+
+  &:hover {
+    transform: translateY(-6px);
+    border-color: rgba(var(--color-accent-rgb), 0.4);
+    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+  }
+}
+
+.shelf-card-cover {
+  position: relative;
+  flex-shrink: 0;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--color-bg-surface), var(--color-bg));
+
+  .shelf-card-image {
     position: absolute;
-    z-index: 2;
+    inset: 0;
     width: 100%;
     height: 100%;
-    object-fit: contain;
-    top: 0;
-    left: 0;
+    object-fit: cover;
   }
 
-  .content {
-    position: absolute;
-    width: calc(100% - 40px);
-    z-index: 3;
-    padding: 10px 20px;
-    transition: bottom 0.3s cubic-bezier(0.645, 0.045, 0.355, 1),
-      background 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0, rgba(0, 0, 0, 1));
-    bottom: -70px;
-  }
-
-  .title {
-    margin-bottom: 0;
-    margin-top: 0;
-    color: #fff;
-    font-size: 24px;
-    font-weight: 500;
-    line-height: 28px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .description {
-    font-size: 14px;
-    margin-bottom: 5px;
-    color: var(--color-text-tertiary);
-    font-weight: 600;
-  }
-
+  // Frosted-glass date / status pill (unchanged from the previous cards)
   .read-date {
     position: absolute;
     z-index: 2;
@@ -156,100 +123,222 @@
     line-height: 0;
     backdrop-filter: blur(1rem) saturate(160%)
   }
+}
 
-  .authors {
-    font-size: 13px;
-    margin-bottom: 5px;
-    color: var(--color-text-muted);
-    font-weight: 500;
+// Blurred copy of the image, behind covers that keep their whole shape (books; every card on phones)
+.shelf-card-backdrop {
+  display: none;
+}
+
+// Book covers keep their shape, over a blurred copy of themselves
+.shelf-card--book .shelf-card-cover {
+  aspect-ratio: 4 / 3;
+
+  .shelf-card-image {
+    object-fit: contain;
+    padding: 14px 0;
+    box-sizing: border-box;
+    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
   }
 
-  .btn, .btn-disabled {
-    margin-top: 14px;
-    margin-bottom: 10px;
-    margin-left: 6px;
-    margin-right: 6px;
-    padding: 0 18px;
-    height: 38px;
-    line-height: 36px;
-    border: 1.5px solid var(--color-accent);
-    border-radius: 8px;
-    font-size: 13px;
-    color: var(--color-accent);
-    background: transparent;
-    text-transform: uppercase;
-    font-weight: 700;
-    letter-spacing: 0.05em;
-    transition: all 0.25s cubic-bezier(0.645, 0.045, 0.355, 1);
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: space-evenly;
-    gap: 6px;
-  }
-
-  .btn-disabled {
-    cursor: not-allowed;
-    pointer-events: none;
-    border: 1.5px solid var(--color-border);
-    color: var(--color-text-faint);
-  }
-
-  .btn:hover {
-    transform: translateY(-2px);
-    background: var(--color-accent);
-    color: var(--color-bg);
-    box-shadow: 0 4px 12px rgba(var(--color-accent-rgb), 0.35);
-  }
-
-  .btn-name {
-    padding-right: 2px;
-  }
-
-  .button-container {
-    display: flex;
-    flex-direction: row;
-    flex-wrap: nowrap;
-    justify-content: space-evenly;
-
-    a {
-      text-decoration: none;
-      display: contents;
-    }
-  }
-
-  &:after {
-    content: "";
-    background: linear-gradient(180deg, rgba(var(--color-bg-rgb), 0.6), rgba(0, 0, 0, 0.92));
+  .shelf-card-backdrop {
+    display: block;
     position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    top: 0;
+    inset: 0;
     width: 100%;
     height: 100%;
-    z-index: 2;
-    transition: opacity 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
-    opacity: 0;
+    object-fit: cover;
+    filter: blur(24px) brightness(0.45);
+    transform: scale(1.2);
+  }
+}
+
+// No image: the kind's icon on a soft amber wash
+.shelf-card-placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background:
+    radial-gradient(circle at 30% 20%, rgba(var(--color-accent-rgb), 0.22), transparent 60%),
+    linear-gradient(135deg, var(--color-bg-surface-hover), var(--color-bg));
+  color: rgba(var(--color-accent-rgb), 0.75);
+  font-size: 3.6rem;
+}
+
+.shelf-card-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  padding: 14px 16px 16px;
+}
+
+.shelf-card-kind {
+  color: var(--color-accent);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.paper-shelf-page .shelf-card-title {
+  display: -webkit-box;
+  margin: 0;
+  overflow: hidden;
+  color: var(--color-text-primary);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.6rem;
+  font-weight: 600;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.shelf-card-description,
+.shelf-card-authors {
+  margin: 0;
+  font-family: sans-serif;
+  font-size: 1.3rem;
+  line-height: 1.45;
+}
+
+.shelf-card-description {
+  display: -webkit-box;
+  overflow: hidden;
+  color: var(--color-text-tertiary);
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
+
+.shelf-card-authors {
+  color: var(--color-text-muted);
+  font-size: 1.2rem;
+}
+
+// Book reading progress: amber while reading, green with a check when finished
+.shelf-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.shelf-progress-track {
+  flex: 1;
+  height: 6px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(var(--color-accent-rgb), 0.2);
+}
+
+.shelf-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--color-accent);
+  transition: width 0.3s ease;
+}
+
+.shelf-progress--done {
+  .shelf-progress-track {
+    background: rgba(5, 115, 12, 0.4);
+  }
+
+  .shelf-progress-fill {
+    background: #05730c;
+  }
+}
+
+.shelf-progress-label {
+  color: var(--color-text-muted);
+  font-family: sans-serif;
+  font-size: 1.1rem;
+}
+
+// Pinned to the bottom, so the buttons line up across a row of cards
+.shelf-card-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+
+.shelf-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1.5px solid var(--color-accent);
+  border-radius: 8px;
+  background: var(--color-accent);
+  color: var(--color-bg);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-decoration: none;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: filter 0.2s ease, background 0.2s ease, color 0.2s ease;
+
+  svg {
+    font-size: 0.9em;
   }
 
   &:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 20px 40px rgba(0, 0, 0, 0.5);
+    filter: brightness(1.1);
   }
 
-  &:hover:after {
-    opacity: 1;
+  &:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+
+.shelf-btn--ghost {
+  background: transparent;
+  color: var(--color-accent);
+
+  &:hover {
+    background: rgba(var(--color-accent-rgb), 0.12);
+    filter: none;
+  }
+}
+
+.shelf-show-all {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 8px 18px;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-bg-surface);
+  color: var(--color-text-secondary);
+  font-family: "Space Grotesk", sans-serif;
+  font-size: 1.3rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease;
+
+  svg {
+    transition: transform 0.2s ease;
   }
 
-  &:hover .content {
-    bottom: 0;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0, rgba(0, 0, 0, 0));
+  .flipped {
+    transform: rotate(180deg);
   }
 
-  &:hover .title {
-    white-space: initial;
-    overflow: visible;
+  &:hover,
+  &:focus-visible {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
   }
 }
 
@@ -406,50 +495,7 @@
   }
 }
 
-@media screen and (max-width: 1200px) {
-  .paper-shelf-page .image-box {
-    .title {
-      font-size: 16px;
-      line-height: 18px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .description {
-      display: none;
-    }
-
-    .authors {
-      display: none;
-    }
-
-    .content {
-      bottom: 0;
-    }
-
-    &:hover .content {
-      background: linear-gradient(180deg, rgba(0, 0, 0, 0.2) 0, rgba(0, 0, 0, 1));
-    }
-  }
-}
-
 @media screen and (max-width: 800px) {
-  .paper-shelf-page .image-box {
-    .title {
-      font-size: 14px;
-      line-height: 16px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .button-container {
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-  }
-
   .summary-popup {
     width: calc(100% - 48px);
     padding: 20px;
@@ -470,5 +516,89 @@
   .close-summary-popup-icon {
     top: 12px;
     right: 12px;
+  }
+}
+
+/* Phones: each card is a row, cover on the left and details on the right */
+@media screen and (max-width: 600px) {
+  .shelf-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
+  }
+
+  .shelf-card {
+    flex-direction: row;
+
+    &:hover {
+      transform: none;
+    }
+  }
+
+  .shelf-card-cover,
+  .shelf-card--book .shelf-card-cover {
+    width: 34%;
+    max-width: 140px;
+    aspect-ratio: auto;
+    min-height: 120px;
+
+    .read-date {
+      display: none;
+    }
+  }
+
+  // The narrow cover shows the whole image instead of a small crop of it
+  .shelf-card-cover .shelf-card-image,
+  .shelf-card--book .shelf-card-cover .shelf-card-image {
+    object-fit: contain;
+    padding: 8px 6px;
+    box-sizing: border-box;
+  }
+
+  .shelf-card-cover .shelf-card-backdrop {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(20px) brightness(0.45);
+    transform: scale(1.2);
+  }
+
+  // Filter chips wrap instead of running off the screen
+  .paper-shelf-page .action-section ul {
+    flex-wrap: wrap;
+    width: auto;
+    border-radius: 18px;
+  }
+
+  .paper-shelf-page .action-button {
+    padding: 0 12px;
+    height: 32px;
+    line-height: 32px;
+    font-size: 11px;
+  }
+
+  .shelf-card-body {
+    padding: 12px;
+    gap: 4px;
+  }
+
+  .paper-shelf-page .shelf-card-title {
+    font-size: 1.4rem;
+  }
+
+  .shelf-card-description {
+    font-size: 1.2rem;
+  }
+
+  // The date moves into the text on phones, since the cover is too narrow for the pill
+  .shelf-card-kind::after {
+    content: attr(data-date);
+    margin-left: 8px;
+    color: var(--color-text-subtle);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    text-transform: none;
   }
 }

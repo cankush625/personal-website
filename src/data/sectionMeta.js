@@ -27,7 +27,7 @@ const sectionMeta = {
   "/paper-shelf": {
     title: "Paper Shelf | Ankush Chavan",
     description:
-      "Books, research papers, and tech blogs curated by Ankush Chavan — covering distributed systems, backend engineering, and software architecture.",
+      "Articles and papers written by Ankush Chavan, plus the books, research papers and engineering blogs on the reading list, on distributed systems and backend engineering.",
   },
   "/art-gallery": {
     title: "Art Gallery | Ankush Chavan",
